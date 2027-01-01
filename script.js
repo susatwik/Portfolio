@@ -319,6 +319,14 @@
           throw new Error('No particles generated from portrait image');
         }
 
+        // An early navigation click or the loading safety timeout may have
+        // already settled the hero. Paint the newly prepared particles rather
+        // than restarting the intro or leaving an empty transferred canvas.
+        if (!this.isIntro) {
+          if (this.state === 'fallback') this.finishIntro('completed');
+          else this.setProgress(this.progress);
+          return;
+        }
         this.startIntro();
       } catch (err) {
         console.warn('[Intro] Failed to initialize particle intro:', err.message);
