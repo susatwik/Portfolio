@@ -102,7 +102,12 @@
       this.canvas = canvas;
       this.image = imageElement;
       this.fallbackImage = portraitFallback;
-      this.ctx = canvas ? canvas.getContext('2d', { alpha: true }) : null;
+      this.ctx = null;
+      this.worker = null;
+      this.workerBusy = false;
+      this.workerFrame = null;
+      this.canvasTransferred = false;
+      this.dpr = 1;
       this.particles = [];
       this.progress = 0;
       this.pointerX = -9999;
@@ -115,7 +120,140 @@
       this.introAnimId = null;
       this.renderAnimId = null;
       this.introTimeoutId = null;
+      this.initializeRenderer();
       this.init();
+    }
+
+    // Opt in only on desktop, leaving the established mobile rendering path intact.
+    initializeRenderer() {
+      if (!reduceMotion && window.innerWidth > 1024 && this.canvas &&
+          typeof Worker === 'function' && typeof OffscreenCanvas === 'function' &&
+          typeof this.canvas.transferControlToOffscreen === 'function') {
+        try {
+          this.worker = new Worker('/portrait-worker.js');
+          this.worker.onmessage = ({ data }) => {
+            if (data.type === 'frame-complete') {
+              this.workerBusy = false;
+              this.flushWorkerFrame();
+            } else if (data.type === 'error') {
+              this.restoreMainThreadRenderer();
+            }
+          };
+          this.worker.onerror = () => this.restoreMainThreadRenderer();
+          this.worker.onmessageerror = () => this.restoreMainThreadRenderer();
+          const offscreen = this.canvas.transferControlToOffscreen();
+          this.canvasTransferred = true;
+          this.worker.postMessage({ type: 'init', canvas: offscreen }, [offscreen]);
+          return;
+        } catch (error) {
+          this.restoreMainThreadRenderer();
+        }
+      }
+      if (!this.ctx) this.ctx = this.canvas ? this.canvas.getContext('2d', { alpha: true }) : null;
+    }
+
+    restoreMainThreadRenderer() {
+      if (this.worker) this.worker.terminate();
+      this.worker = null;
+      this.workerBusy = false;
+      this.workerFrame = null;
+      if (this.canvasTransferred) {
+        // A transferred canvas cannot regain a main-thread context. Replace it
+        // with an identical element only if the optional worker fails.
+        const replacement = this.canvas.cloneNode(false);
+        this.canvas.replaceWith(replacement);
+        this.canvas = replacement;
+        this.canvasTransferred = false;
+      }
+      this.ctx = this.canvas?.getContext('2d', { alpha: true }) || null;
+      if (!this.ctx) {
+        if (this.fallbackImage) this.fallbackImage.style.display = 'block';
+        return;
+      }
+      if (this.bounds.width && this.bounds.height) {
+        this.canvas.width = Math.round(this.bounds.width * this.dpr);
+        this.canvas.height = Math.round(this.bounds.height * this.dpr);
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        if (!this.isIntro && this.particles.length) this.render();
+      }
+    }
+
+    // Transfer numeric values without cloning tens of thousands of JS objects.
+    // Float64 preserves the original geometry, alpha and color values.
+    syncWorkerParticles() {
+      if (!this.worker) return;
+      try {
+        const data = new Float64Array(this.particles.length * 31);
+        const colorIndices = new Uint8Array(this.particles.length);
+        const colors = [];
+        const palette = new Map();
+        let offset = 0;
+        for (let i = 0; i < this.particles.length; i++) {
+          const particle = this.particles[i];
+          data[offset++] = particle.initX;
+          data[offset++] = particle.initY;
+          data[offset++] = particle.nameX;
+          data[offset++] = particle.nameY;
+          data[offset++] = particle.isNameCore;
+          data[offset++] = particle.burstX;
+          data[offset++] = particle.burstY;
+          data[offset++] = particle.titleX;
+          data[offset++] = particle.titleY;
+          data[offset++] = particle.isTitleCore;
+          data[offset++] = particle.flowX;
+          data[offset++] = particle.flowY;
+          data[offset++] = particle.portraitX;
+          data[offset++] = particle.portraitY;
+          data[offset++] = particle.isAmbient;
+          data[offset++] = particle.isEdge;
+          data[offset++] = particle.lum;
+          data[offset++] = particle.bulgeX;
+          data[offset++] = particle.bulgeY;
+          data[offset++] = particle.scatterX;
+          data[offset++] = particle.scatterY;
+          data[offset++] = particle.outerFalloff;
+          data[offset++] = particle.alpha;
+          data[offset++] = particle.size;
+          data[offset++] = particle.depth;
+          data[offset++] = particle.h1;
+          data[offset++] = particle.h2;
+          data[offset++] = particle.h3;
+          data[offset++] = particle.h4;
+          data[offset++] = particle.scrollStart;
+          data[offset++] = particle.scrollEnd;
+          if (!palette.has(particle.color)) {
+            palette.set(particle.color, colors.length);
+            colors.push(particle.color);
+          }
+          colorIndices[i] = palette.get(particle.color);
+        }
+        const { width, height } = this.bounds;
+        this.worker.postMessage({
+          type: 'data', data, colorIndices, colors, width, height,
+          dpr: this.dpr, titleSettleY: this.titleSettleY, titleCenterY: this.titleCenterY
+        }, [data.buffer, colorIndices.buffer]);
+      } catch (error) {
+        this.restoreMainThreadRenderer();
+      }
+    }
+
+    queueWorkerFrame(frame) {
+      // The latest frame supersedes any stale frame, avoiding an unbounded
+      // queue if the rendering thread is busy on a slower machine.
+      this.workerFrame = frame;
+      this.flushWorkerFrame();
+    }
+
+    flushWorkerFrame() {
+      if (!this.worker || this.workerBusy || !this.workerFrame) return;
+      this.workerBusy = true;
+      const frame = this.workerFrame;
+      this.workerFrame = null;
+      try {
+        this.worker.postMessage({ type: 'frame', ...frame });
+      } catch (error) {
+        this.restoreMainThreadRenderer();
+      }
     }
 
     async init() {
@@ -161,7 +299,7 @@
       }, 6200);
 
       try {
-        if (!this.ctx) {
+        if (!this.ctx && !this.worker) {
           throw new Error('Canvas 2D context unavailable');
         }
 
@@ -235,9 +373,12 @@
       }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      this.canvas.width = Math.round(width * dpr);
-      this.canvas.height = Math.round(height * dpr);
-      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.dpr = dpr;
+      if (!this.worker && this.ctx) {
+        this.canvas.width = Math.round(width * dpr);
+        this.canvas.height = Math.round(height * dpr);
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
 
       if (this.particles.length > 0) {
         this.buildParticleData();
@@ -561,6 +702,7 @@
       }
 
       this.particles = particles;
+      this.syncWorkerParticles();
     }
 
     startIntro() {
@@ -587,7 +729,15 @@
     }
 
     renderIntro(elapsed) {
+      if (this.worker) {
+        this.queueWorkerFrame({ mode: 'intro', elapsed });
+        if (elapsed >= 5200 && document.body.classList.contains('is-intro')) {
+          document.body.classList.remove('is-intro');
+        }
+        return;
+      }
       const ctx = this.ctx;
+      if (!ctx) return;
       const { width, height } = this.bounds;
       ctx.clearRect(0, 0, width, height);
 
@@ -848,7 +998,13 @@
 
     render() {
       if (this.isIntro) return;
+      if (this.worker) {
+        this.queueWorkerFrame({ mode: 'portrait', progress: this.progress,
+          pointerActive: this.pointerActive, pointerX: this.pointerX, pointerY: this.pointerY });
+        return;
+      }
       const ctx = this.ctx;
+      if (!ctx) return;
       const { width, height } = this.bounds;
       const p = this.progress;
       ctx.clearRect(0, 0, width, height);
