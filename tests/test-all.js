@@ -1177,8 +1177,15 @@ async function runAll() {
   test('index.html and projects.html include canonical and og:url for https://susatwikmanuri.vercel.app',
     html.includes('https://susatwikmanuri.vercel.app/') &&
     html.includes('rel="canonical" href="https://susatwikmanuri.vercel.app/"') &&
-    projectsHtml.includes('https://susatwikmanuri.vercel.app/projects.html') &&
-    projectsHtml.includes('rel="canonical" href="https://susatwikmanuri.vercel.app/projects.html"'));
+    projectsHtml.includes('property="og:url" content="https://susatwikmanuri.vercel.app/projects"') &&
+    projectsHtml.includes('rel="canonical" href="https://susatwikmanuri.vercel.app/projects"'));
+
+  test('Sitemap contains both canonical crawlable portfolio pages', () => {
+    const sitemapXml = fs.readFileSync(path.join(rootDir, 'sitemap.xml'), 'utf8');
+    return sitemapXml.includes('<loc>https://susatwikmanuri.vercel.app/</loc>') &&
+      sitemapXml.includes('<loc>https://susatwikmanuri.vercel.app/projects</loc>') &&
+      !sitemapXml.includes('/projects.html</loc>');
+  });
 
   // SMTP send failure handling
   nodemailer.createTransport = function(config) {
