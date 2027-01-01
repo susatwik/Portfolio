@@ -352,9 +352,9 @@ async function runAll() {
     html.includes('href="projects.html"') &&
     html.includes('work-view-all-btn'));
 
-  test('Index page work grid displays exactly 4 featured project cards in 2x2 layout', () => {
+  test('Index page work grid displays exactly 5 featured project cards', () => {
     const cardCount = (html.match(/class="project-card /g) || []).length;
-    return cardCount === 4;
+    return cardCount === 5;
   });
 
   test('Index page includes prominent "View All Projects (15) →" button linking to projects.html',
@@ -363,11 +363,8 @@ async function runAll() {
     html.includes('href="projects.html"') &&
     html.includes('View All Projects (15)'));
 
-  test('Index page 4 featured projects are Pawdentify, Certify, TaskFlow, and Zero Waste Recipe Generator',
-    html.includes('Pawdentify') &&
-    html.includes('Certify') &&
-    html.includes('TaskFlow') &&
-    html.includes('Zero Waste Recipe Generator'));
+  test('Index page features the five candidate-prioritized projects in order',
+    ['project-imentor', 'project-recovermate', 'project-hirescale', 'project-certify', 'project-idealab'].every((id, index, ids) => html.includes(`id="${id}"`) && (index === 0 || html.indexOf(`id="${ids[index - 1]}"`) < html.indexOf(`id="${id}"`))));
 
   test('Dedicated projects.html exists and contains all 15 verified project cards in 2x2 layout', () => {
     const cardCount = (projectsHtml.match(/class="project-card /g) || []).length;
@@ -429,8 +426,8 @@ async function runAll() {
     projectsHtml.includes('MongoDB') &&
     projectsHtml.includes('Node.js'));
 
-  test('Projects Page Card 07: HireScale AI with AI/ML category, violet glow, and interview evaluation matrix mockup',
-    projectsHtml.includes('HireScale AI') &&
+  test('Projects Page Card 07: Stateful AI Interview Platform with AI/ML category, violet glow, and interview evaluation matrix mockup',
+    projectsHtml.includes('Stateful AI Interview Platform') &&
     projectsHtml.includes('07') &&
     projectsHtml.includes('card-glow-violet') &&
     projectsHtml.includes('mockup-hirescale') &&
@@ -461,8 +458,8 @@ async function runAll() {
     projectsHtml.includes('Stripe') &&
     projectsHtml.includes('MongoDB'));
 
-  test('Projects Page Card 11: RecoverMate with AI/RAG category, emerald glow, and WhatsApp invoice recovery demo',
-    projectsHtml.includes('RecoverMate') &&
+  test('Projects Page Card 11: RecoveryMate with AI/RAG category, emerald glow, and WhatsApp invoice recovery demo',
+    projectsHtml.includes('RecoveryMate') &&
     projectsHtml.includes('11') &&
     projectsHtml.includes('card-glow-emerald') &&
     projectsHtml.includes('mockup-recovermate') &&
