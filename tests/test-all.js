@@ -160,9 +160,11 @@ async function runAll() {
   test('About section displays eyebrow "01 — ABOUT ME"',
     html.includes('01 — ABOUT ME'));
 
-  test('About section embeds real portrait asset assets/susatwik-portrait.png',
+  test('Authentic profile portrait is discoverable without an invisible duplicate download',
     fs.existsSync(path.join(rootDir, 'assets/susatwik-portrait.png')) &&
-    html.includes('src="assets/susatwik-portrait.png"'));
+    html.includes('"contentUrl": "https://susatwikmanuri.vercel.app/assets/susatwik-portrait.png"') &&
+    !html.includes('class="portrait-compat-fallback"') &&
+    fs.readFileSync(path.join(rootDir, 'sitemap.xml'), 'utf8').includes('<image:loc>https://susatwikmanuri.vercel.app/assets/susatwik-portrait.png</image:loc>'));
 
   test('About section has two-column editorial layout (portrait col & copy col)',
     html.includes('about-portrait-col') && html.includes('about-copy-col') && html.includes('about-portrait-card'));
