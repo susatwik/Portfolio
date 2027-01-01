@@ -6472,6 +6472,23 @@ body:not(.is-intro) .skip-intro {
   pointer-events: none;
 }
 
+/* The real, usable desktop identity is painted immediately. The central
+   particle animation remains visible and the settled hero is unchanged. */
+@media (min-width: 1025px) {
+  body.is-intro .site-header,
+  body.is-intro .hero-caption,
+  body.is-intro .hero-eyebrow {
+    opacity: 1;
+  }
+  body.is-intro .site-header,
+  body.is-intro .hero-caption {
+    pointer-events: auto;
+  }
+  body.is-intro .hero-caption {
+    transform: none;
+  }
+}
+
 /* ==========================================================================
    12. RESPONSIVE BREAKPOINTS
    ========================================================================== */
