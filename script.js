@@ -290,13 +290,14 @@
       document.body.classList.add('is-intro');
       introActive = true;
 
-      // Guaranteed safety timeout (6.2s max) to prevent any stuck state on page reload
+      // Desktop loading must not hold the usable hero behind an animation.
+      // Mobile retains its established cinematic timing.
       this.introTimeoutId = setTimeout(() => {
         if (this.state === 'initializing' || this.state === 'playing') {
           console.warn('[Intro] Safety timeout reached, completing intro');
           this.finishIntro(this.particles.length > 0 ? 'completed' : 'fallback');
         }
-      }, 6200);
+      }, window.innerWidth > 1024 ? 2300 : 6200);
 
       try {
         if (!this.ctx && !this.worker) {
@@ -712,10 +713,12 @@
       document.body.classList.add('is-intro');
       introActive = true;
       const startTime = performance.now();
+      // Preserve every choreography phase, with a condensed desktop timeline.
+      const duration = window.innerWidth > 1024 ? 1050 : 5800;
 
       const loop = (now) => {
         if (!this.isIntro || this.state !== 'playing') return;
-        const elapsed = now - startTime;
+        const elapsed = (now - startTime) * 5800 / duration;
         this.renderIntro(elapsed);
 
         if (elapsed < 5800) {
@@ -1571,6 +1574,15 @@
         portraitSystem?.finishIntro();
       }
     });
+
+    // Desktop content is available during the short intro. A section link
+    // dismisses the animation immediately so scrolling is never blocked.
+    document.addEventListener('click', (event) => {
+      const anchor = event.target.closest?.('a[href^="#"]');
+      if (anchor && portraitSystem?.isIntro && window.innerWidth > 1024) {
+        portraitSystem.finishIntro('skipped');
+      }
+    }, true);
 
     // Mobile Navigation Toggle
     menuToggle?.addEventListener('click', () => {
