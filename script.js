@@ -3,6 +3,12 @@
 
   const PORTFOLIO_TEXT = 'PORTFOLIO';
   const NAME_TEXT = 'SUSATWIK MANURI';
+  const INTRO_TIMING = Object.freeze({
+    ignition: 180,
+    formationEnd: 1580,
+    holdEnd: 2880,
+    duration: 3400
+  });
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // DOM Elements
@@ -130,7 +136,7 @@
           typeof Worker === 'function' && typeof OffscreenCanvas === 'function' &&
           typeof this.canvas.transferControlToOffscreen === 'function') {
         try {
-          this.worker = new Worker('/portrait-worker.js');
+          this.worker = new Worker('/portrait-worker.js?v=20270102-name-intro');
           this.worker.onmessage = ({ data }) => {
             if (data.type === 'frame-complete') {
               this.workerBusy = false;
@@ -183,7 +189,7 @@
     syncWorkerParticles() {
       if (!this.worker) return;
       try {
-        const data = new Float64Array(this.particles.length * 31);
+        const data = new Float64Array(this.particles.length * 24);
         const colorIndices = new Uint8Array(this.particles.length);
         const colors = [];
         const palette = new Map();
@@ -195,13 +201,6 @@
           data[offset++] = particle.nameX;
           data[offset++] = particle.nameY;
           data[offset++] = particle.isNameCore;
-          data[offset++] = particle.burstX;
-          data[offset++] = particle.burstY;
-          data[offset++] = particle.titleX;
-          data[offset++] = particle.titleY;
-          data[offset++] = particle.isTitleCore;
-          data[offset++] = particle.flowX;
-          data[offset++] = particle.flowY;
           data[offset++] = particle.portraitX;
           data[offset++] = particle.portraitY;
           data[offset++] = particle.isAmbient;
@@ -230,7 +229,7 @@
         const { width, height } = this.bounds;
         this.worker.postMessage({
           type: 'data', data, colorIndices, colors, width, height,
-          dpr: this.dpr, titleSettleY: this.titleSettleY, titleCenterY: this.titleCenterY
+          dpr: this.dpr
         }, [data.buffer, colorIndices.buffer]);
       } catch (error) {
         this.restoreMainThreadRenderer();
@@ -290,14 +289,13 @@
       document.body.classList.add('is-intro');
       introActive = true;
 
-      // Desktop loading must not hold the usable hero behind an animation.
-      // Mobile retains its established cinematic timing.
+      // Bound image/particle initialization separately from the intentional name reveal.
       this.introTimeoutId = setTimeout(() => {
-        if (this.state === 'initializing' || this.state === 'playing') {
-          console.warn('[Intro] Safety timeout reached, completing intro');
+        if (this.state === 'initializing') {
+          console.warn('[Intro] Initialization timeout reached, showing hero');
           this.finishIntro(this.particles.length > 0 ? 'completed' : 'fallback');
         }
-      }, window.innerWidth > 1024 ? 2300 : 6200);
+      }, 3500);
 
       try {
         if (!this.ctx && !this.worker) {
@@ -582,24 +580,12 @@
         });
       }
 
-      // 2. Sample Name & Title Typography
+      // 2. Sample Name Typography
       const nameFontSize = isMobile ? Math.min(width * 0.082, 36) : Math.min(width * 0.052, 64);
       const nameCenterY = height * 0.48;
       const namePoints = this.sampleText(NAME_TEXT, nameFontSize, 0.12, width, height, nameCenterY);
 
-      const measuredTitleSize = fitPortfolioHeading();
-      const titleFontSize = isMobile
-        ? Math.min(measuredTitleSize || 50, width * 0.132, 50)
-        : (measuredTitleSize || Math.min(width * 0.135, 185));
-      const titleCenterY = height * 0.48;
-      const titlePoints = this.sampleText(PORTFOLIO_TEXT, titleFontSize, -0.045, width, height, titleCenterY);
-
-      // Settle Y aligned with DOM heading bottom: clamp(165px, 21.5vh, 220px)
-      const domBottom = isMobile ? 145 : Math.max(165, Math.min(220, height * 0.215));
-      this.titleSettleY = isMobile
-        ? (portraitTop + frameSize * 0.88)
-        : (height - domBottom - titleFontSize * 0.38);
-      this.titleCenterY = titleCenterY;
+      fitPortfolioHeading(); // Keep the original settled DOM title sizing.
 
       // 3. Unify into full-viewport continuous particle simulation
       const N = portraitPoints.length;
@@ -632,39 +618,6 @@
           nameY = (h4 * 1.06 - 0.03) * height;
         }
 
-        // Fluid Dissolve Burst Target (Phase 2) — launches outward into full screen
-        const burstAngle = Math.atan2(nameY - nameCenterY, nameX - centerX) + (h1 - 0.5) * 1.8;
-        const burstDist = 70 + Math.pow(h2, 1.25) * Math.max(width, height) * 0.5;
-        let burstX = nameX + Math.cos(burstAngle) * burstDist;
-        let burstY = nameY + Math.sin(burstAngle) * burstDist;
-        burstX = Math.max(-30, Math.min(width + 30, burstX));
-        burstY = Math.max(-30, Math.min(height + 30, burstY));
-
-        // Title Target (Phase 3)
-        let titleX, titleY;
-        let isTitleCore = false;
-        if (titlePoints.length > 0 && i < titlePoints.length * 1.45 && !pt.isAmbient) {
-          const tp = titlePoints[i % titlePoints.length];
-          const jitter = (h3 - 0.5) * (i >= titlePoints.length ? 1.8 : 0.4);
-          titleX = tp.x + jitter;
-          titleY = tp.y + (h4 - 0.5) * (i >= titlePoints.length ? 1.8 : 0.4);
-          isTitleCore = true;
-        } else {
-          // Edge-to-edge ambient distribution during title phase
-          titleX = (h1 * 1.06 - 0.03) * width;
-          titleY = (h2 * 1.06 - 0.03) * height;
-        }
-
-        // Dynamic Full-Screen Flow Position (Phase 4) — dynamic vector field across full screen
-        const flowBaseX = (h2 * 1.06 - 0.03) * width;
-        const flowBaseY = (h3 * 1.06 - 0.03) * height;
-        const flowAngle = Math.sin(flowBaseY * 0.0035 + h1 * 6.28) * 2.8 + Math.cos(flowBaseX * 0.0035 + h4 * 6.28) * 2.2;
-        const flowDist = (60 + h3 * 140) * depth;
-        let flowX = flowBaseX + Math.cos(flowAngle) * flowDist;
-        let flowY = flowBaseY + Math.sin(flowAngle) * flowDist;
-        flowX = Math.max(-40, Math.min(width + 40, flowX));
-        flowY = Math.max(-40, Math.min(height + 40, flowY));
-
         // Scroll Dispersion Targets (Post-intro scroll engine)
         const normX = (pt.portraitX - centerX) / (frameSize * 0.5);
         const normY = (pt.portraitY - centerY) / (frameSize * 0.5);
@@ -689,9 +642,6 @@
         particles.push({
           initX, initY,
           nameX, nameY, isNameCore,
-          burstX, burstY,
-          titleX, titleY, isTitleCore,
-          flowX, flowY,
           portraitX: pt.portraitX,
           portraitY: pt.portraitY,
           isAmbient: pt.isAmbient,
@@ -720,20 +670,29 @@
       this.isIntro = true;
       document.body.classList.add('is-intro');
       introActive = true;
-      const startTime = performance.now();
-      // Preserve every choreography phase, with a condensed desktop timeline.
-      const duration = window.innerWidth > 1024 ? 1050 : 5800;
+      clearTimeout(this.introTimeoutId);
+      this.introTimeoutId = setTimeout(() => {
+        if (this.state === 'playing') this.finishIntro('completed');
+      }, INTRO_TIMING.duration + 800);
 
+      const startTime = performance.now();
+      let lastFrame = -Infinity;
       const loop = (now) => {
         if (!this.isIntro || this.state !== 'playing') return;
-        const elapsed = (now - startTime) * 5800 / duration;
-        this.renderIntro(elapsed);
-
-        if (elapsed < 5800) {
-          this.introAnimId = requestAnimationFrame(loop);
-        } else {
+        const elapsed = now - startTime;
+        if (elapsed >= INTRO_TIMING.duration) {
           this.finishIntro('completed');
+          return;
         }
+
+        // Keep full name formation smooth without spending every frame on a settled hold.
+        const isHoldingName = elapsed >= INTRO_TIMING.formationEnd && elapsed < INTRO_TIMING.holdEnd;
+        const frameInterval = isHoldingName ? 66 : 1000 / 30;
+        if (elapsed - lastFrame >= frameInterval) {
+          this.renderIntro(elapsed);
+          lastFrame = elapsed;
+        }
+        this.introAnimId = requestAnimationFrame(loop);
       };
 
       this.introAnimId = requestAnimationFrame(loop);
@@ -742,9 +701,6 @@
     renderIntro(elapsed) {
       if (this.worker) {
         this.queueWorkerFrame({ mode: 'intro', elapsed });
-        if (elapsed >= 5200 && document.body.classList.contains('is-intro')) {
-          document.body.classList.remove('is-intro');
-        }
         return;
       }
       const ctx = this.ctx;
@@ -752,180 +708,74 @@
       const { width, height } = this.bounds;
       ctx.clearRect(0, 0, width, height);
 
-      const titleSettleY = this.titleSettleY;
-      const titleCenterY = this.titleCenterY;
-      const centerX = width * 0.5;
-      const centerY = height * 0.48;
-
       const N = this.particles.length;
-
-      // Color tokens for zero-allocation rendering
       const COLOR_WHITE = '#FFFFFF';
-      const COLOR_PEARL = '#F4F7FC';
       const COLOR_ICY = '#A8D2FF';
-      const COLOR_ELECTRIC = '#4F8CFF';
       const COLOR_BLUE_GLOW = '#79A9FF';
       const COLOR_SLATE = '#6A88AE';
 
       for (let i = 0; i < N; i++) {
         const pt = this.particles[i];
         let x, y, curColor, curAlpha, curSize;
-
-        // Subtle ambient harmonic drift across all phases
         const driftX = Math.sin(elapsed * 0.0016 + pt.h1 * 6.28) * 12 * pt.depth;
         const driftY = Math.cos(elapsed * 0.0014 + pt.h2 * 6.28) * 10 * pt.depth;
 
-        if (elapsed < 400) {
-          // PHASE 0: 0–400ms — Full Viewport Ignition (edge-to-edge glowing starry field)
-          const p = clamp01(elapsed / 400);
+        if (elapsed < INTRO_TIMING.ignition) {
+          // Brief ignition. Move into the name formation immediately.
+          const p = clamp01(elapsed / INTRO_TIMING.ignition);
           x = pt.initX + driftX;
           y = pt.initY + driftY;
-          curColor = pt.h1 > 0.6 ? COLOR_PEARL : (pt.h2 > 0.4 ? COLOR_ICY : COLOR_BLUE_GLOW);
-          curAlpha = Math.min(0.85, p * (0.22 + pt.depth * 0.5));
+          curColor = pt.h1 > 0.6 ? COLOR_WHITE : COLOR_ICY;
+          curAlpha = p * (0.16 + pt.depth * 0.3);
           curSize = pt.size * (0.6 + 0.4 * pt.depth);
-
-        } else if (elapsed < 1500) {
-          // PHASE 1: 400–1,500ms — "SUSATWIK MANURI" forms & holds; ambient fills entire screen
-          const rawP = clamp01((elapsed - 400) / 750);
-          const localP = clamp01((rawP - pt.h1 * 0.18) / 0.82);
-          const eased = smoothstep(localP);
-
+        } else if (elapsed < INTRO_TIMING.holdEnd) {
+          // Slowly assemble every letter, then hold the fully formed name for 1.3s.
+          const rawP = clamp01((elapsed - INTRO_TIMING.ignition) /
+            (INTRO_TIMING.formationEnd - INTRO_TIMING.ignition));
+          const eased = smoothstep(clamp01((rawP - pt.h1 * 0.18) / 0.82));
           if (pt.isNameCore) {
             x = pt.initX + (pt.nameX - pt.initX) * eased;
             y = pt.initY + (pt.nameY - pt.initY) * eased;
             curColor = pt.h2 > 0.35 ? COLOR_WHITE : COLOR_ICY;
-            curAlpha = Math.min(0.98, 0.2 + eased * 0.78);
+            curAlpha = Math.min(1, 0.25 + eased * 0.75);
             curSize = pt.size * (0.85 + 0.2 * eased);
           } else {
-            // Ambient particles distributed edge-to-edge and top-to-bottom
+            // Dim the background dots so the name remains readable.
             x = pt.initX + (pt.nameX - pt.initX) * (eased * 0.35) + driftX;
             y = pt.initY + (pt.nameY - pt.initY) * (eased * 0.35) + driftY;
-            curColor = pt.h3 > 0.5 ? COLOR_ICY : (pt.h4 > 0.5 ? COLOR_BLUE_GLOW : COLOR_SLATE);
-            curAlpha = Math.min(0.65, 0.25 + 0.35 * pt.depth);
+            curColor = pt.h3 > 0.5 ? COLOR_BLUE_GLOW : COLOR_SLATE;
+            curAlpha = Math.min(0.23, 0.07 + 0.13 * pt.depth);
             curSize = pt.size * (0.6 + 0.3 * pt.depth);
           }
-
-        } else if (elapsed < 2150) {
-          // PHASE 2: 1,500–2,150ms — Fluid Kinetic Dissolution across full viewport
-          const rawP = clamp01((elapsed - 1500) / 650);
-          const localP = clamp01((rawP - pt.h2 * 0.20) / 0.80);
-          const eased = smoothstep(localP);
-
-          if (pt.isNameCore) {
-            x = pt.nameX + (pt.burstX - pt.nameX) * eased + driftX * 0.5;
-            y = pt.nameY + (pt.burstY - pt.nameY) * eased + driftY * 0.5;
-            curColor = pt.h1 > 0.4 ? COLOR_PEARL : COLOR_ICY;
-            curAlpha = Math.max(0.35, (1 - eased * 0.4) * 0.95);
-            curSize = pt.size * (1 - 0.2 * eased);
-          } else {
-            x = pt.nameX + (pt.burstX - pt.nameX) * (eased * 0.5) + driftX;
-            y = pt.nameY + (pt.burstY - pt.nameY) * (eased * 0.5) + driftY;
-            curColor = pt.h2 > 0.5 ? COLOR_BLUE_GLOW : COLOR_SLATE;
-            curAlpha = Math.min(0.70, 0.3 + 0.3 * pt.depth);
-            curSize = pt.size * (0.6 + 0.3 * pt.depth);
-          }
-
-        } else if (elapsed < 3300) {
-          // PHASE 3: 2,150–3,300ms — "PORTFOLIO" forms & holds; full screen particles live
-          const rawP = clamp01((elapsed - 2150) / 750);
-          const localP = clamp01((rawP - pt.h3 * 0.18) / 0.82);
-          const eased = smoothstep(localP);
-
-          if (pt.isTitleCore) {
-            x = pt.burstX + (pt.titleX - pt.burstX) * eased;
-            y = pt.burstY + (pt.titleY - pt.burstY) * eased;
-            curColor = pt.h3 > 0.3 ? COLOR_WHITE : (pt.h4 > 0.5 ? COLOR_PEARL : COLOR_ICY);
-            curAlpha = Math.min(0.98, 0.3 + eased * 0.68);
-            curSize = pt.size * (0.88 + 0.18 * eased);
-          } else {
-            x = pt.burstX + (pt.titleX - pt.burstX) * (eased * 0.4) + driftX;
-            y = pt.burstY + (pt.titleY - pt.burstY) * (eased * 0.4) + driftY;
-            curColor = pt.h1 > 0.5 ? COLOR_BLUE_GLOW : (pt.h2 > 0.5 ? COLOR_ICY : COLOR_SLATE);
-            curAlpha = Math.min(0.65, 0.25 + 0.35 * pt.depth);
-            curSize = pt.size * (0.6 + 0.3 * pt.depth);
-          }
-
-        } else if (elapsed < 4000) {
-          // PHASE 4: 3,300–4,000ms — Dynamic Full-Screen Flow across the entire viewport
-          const p = clamp01((elapsed - 3300) / 700);
-          const eased = smoothstep(p);
-          const titleShiftY = (titleSettleY - titleCenterY) * eased;
-
-          const startX = pt.titleX;
-          const startY = pt.titleY + (pt.isTitleCore ? titleShiftY : 0);
-
-          x = startX + (pt.flowX - startX) * eased + driftX;
-          y = startY + (pt.flowY - startY) * eased + driftY;
-
-          if (pt.isTitleCore) {
-            curColor = eased < 0.6 ? COLOR_PEARL : (pt.h1 > 0.4 ? COLOR_WHITE : COLOR_ICY);
-            curAlpha = Math.max(0.4, 0.95 - eased * 0.35);
-            curSize = pt.size * (1 - 0.15 * eased);
-          } else {
-            curColor = pt.h2 > 0.45 ? COLOR_ELECTRIC : (pt.h3 > 0.5 ? COLOR_ICY : COLOR_BLUE_GLOW);
-            curAlpha = Math.min(0.85, 0.35 + 0.45 * eased * pt.depth);
-            curSize = pt.size * (0.7 + 0.3 * pt.depth);
-          }
-
         } else {
-          // PHASE 5 & 6: 4,000–5,800ms — Inward Convergence along curved streamlines & Grand Hold
-          const pReconstruct = clamp01((elapsed - 4000) / 1250);
-          const distFromCenter = Math.hypot(pt.flowX - centerX, pt.flowY - centerY);
-          const maxDist = Math.max(width, height) * 0.7;
-          // Stagger arrival naturally by distance and particle seed
-          const delay = (pt.h4 * 0.16) + (distFromCenter / maxDist) * 0.12;
-          const localP = clamp01((pReconstruct - delay) / (1 - delay));
-
-          // Cinematic smoothstep easing
+          // Skip the separate PORTFOLIO particle word and full-screen scatter.
+          // Direct, fast convergence into the unchanged resting hero portrait.
+          const rawP = clamp01((elapsed - INTRO_TIMING.holdEnd) /
+            (INTRO_TIMING.duration - INTRO_TIMING.holdEnd));
+          const delay = pt.h4 * 0.12;
+          const localP = clamp01((rawP - delay) / (1 - delay));
           const eased = smoothstep(localP);
-
-          if (localP < 1) {
-            // Trajectory in flight along curved streamlines
-            const dx = pt.portraitX - pt.flowX;
-            const dy = pt.portraitY - pt.flowY;
-            const totalDist = Math.hypot(dx, dy);
-
-            // Perpendicular vector for spiral streamline curvature
-            const perpX = -dy / (totalDist || 1);
-            const perpY = dx / (totalDist || 1);
-
-            // Arc peaks in mid-flight and settles to 0 upon reaching target
-            const arcFactor = Math.sin(localP * Math.PI) * (1 - localP * 0.25);
-            const arc = arcFactor * (pt.h1 - 0.5) * Math.min(240, totalDist * 0.42);
-
-            x = pt.flowX + dx * eased + perpX * arc;
-            y = pt.flowY + dy * eased + perpY * arc;
-
-            // Smooth crossfade from energetic cyan/blue glow to authentic portrait tone
-            if (eased > 0.7) {
-              curColor = pt.color;
-              curAlpha = Math.max(0.25, pt.alpha * (0.6 + 0.4 * eased));
-              curSize = pt.size * (0.8 + 0.2 * eased);
-            } else {
-              curColor = pt.isEdge ? COLOR_ICY : (pt.lum > 0.5 ? COLOR_PEARL : COLOR_ELECTRIC);
-              curAlpha = Math.max(0.3, 0.85 * (1 - eased * 0.2));
-              curSize = pt.size * (0.75 + 0.25 * pt.depth);
-            }
-          } else {
-            // Arrived and Holding: Exact portrait position!
-            // Subtle breathing luminescence
-            const breathe = Math.sin(elapsed * 0.002 + pt.h1 * 3.14) * 0.05;
-            x = pt.portraitX;
-            y = pt.portraitY;
-            curColor = pt.color;
-            curAlpha = Math.min(1, Math.max(0.18, pt.alpha + breathe));
-            curSize = pt.size;
-          }
+          const startX = pt.isNameCore ? pt.nameX : pt.initX + (pt.nameX - pt.initX) * 0.35 + driftX;
+          const startY = pt.isNameCore ? pt.nameY : pt.initY + (pt.nameY - pt.initY) * 0.35 + driftY;
+          const dx = pt.portraitX - startX;
+          const dy = pt.portraitY - startY;
+          const totalDist = Math.hypot(dx, dy);
+          const perpX = -dy / (totalDist || 1);
+          const perpY = dx / (totalDist || 1);
+          const arcFactor = Math.sin(localP * Math.PI);
+          const arc = arcFactor * (pt.h1 - 0.5) * Math.min(120, totalDist * 0.22);
+          x = startX + dx * eased + perpX * arc;
+          y = startY + dy * eased + perpY * arc;
+          curColor = eased > 0.5 ? pt.color : (pt.isNameCore ? COLOR_WHITE : COLOR_BLUE_GLOW);
+          const startAlpha = pt.isNameCore ? 1 : Math.min(0.23, 0.07 + 0.13 * pt.depth);
+          curAlpha = startAlpha + (pt.alpha - startAlpha) * eased;
+          const startSize = pt.size * (pt.isNameCore ? 1.05 : (0.6 + 0.3 * pt.depth));
+          curSize = startSize + (pt.size - startSize) * eased;
         }
 
         ctx.fillStyle = curColor;
         ctx.globalAlpha = curAlpha;
         ctx.fillRect(x, y, curSize, curSize);
-      }
-
-      // At 5,200ms: smoothly reveal navbar, hero caption, and explore action
-      if (elapsed >= 5200 && document.body.classList.contains('is-intro')) {
-        document.body.classList.remove('is-intro');
       }
 
       ctx.globalAlpha = 1;

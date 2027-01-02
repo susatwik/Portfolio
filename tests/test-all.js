@@ -866,17 +866,20 @@ async function runAll() {
     js.includes('Math.abs(lum - getLum(x - 1, y)) > 0.15') &&
     js.includes('Math.abs(lum - getLum(x, y - 1)) > 0.15'));
 
-  test('Particle intro includes full-screen dynamic flow and inward convergence along curved streamlines',
-    js.includes('flowBaseX') &&
-    js.includes('flowAngle') &&
-    js.includes('totalDist') &&
-    js.includes('perpX = -dy / (totalDist || 1)') &&
-    js.includes('arcFactor') &&
-    js.includes('pReconstruct'));
+  test('Name intro assembles for 1.4s, holds for 1.3s and settles directly into the hero', () =>
+    js.includes('ignition: 180') &&
+    js.includes('formationEnd: 1580') &&
+    js.includes('holdEnd: 2880') &&
+    js.includes('duration: 3400') &&
+    js.includes('const dx = pt.portraitX - startX') &&
+    js.includes('const dy = pt.portraitY - startY') &&
+    !js.includes('const flowBaseX') &&
+    !js.includes('const titlePoints'));
 
-  test('Particle intro gracefully holds portrait and transitions to hero before completion',
-    js.includes('elapsed >= 5200') &&
-    js.includes('breathe') &&
+  test('Intro finishes safely after the complete timeline while retaining Skip and reduced motion',
+    js.includes('elapsed >= INTRO_TIMING.duration') &&
+    js.includes('INTRO_TIMING.duration + 800') &&
+    js.includes("this.finishIntro('completed')") &&
     js.includes('document.body.classList.remove(\x27is-intro\x27)'));
 
   // 8. Hero Visibility, Intro Lifecycle, Navigation & Social Brand Hover Tests
