@@ -169,8 +169,26 @@ async function runAll() {
   test('About section has two-column editorial layout (portrait col & copy col)',
     html.includes('about-portrait-col') && html.includes('about-copy-col') && html.includes('about-portrait-card'));
 
-  test('About headline contains "Curiosity is where ideas become reality."',
-    html.includes('Curiosity is where') && html.includes('ideas become') && html.includes('reality.'));
+  test('About headline matches the engineering-focused desktop and mobile message',
+    html.includes('Building intelligent') && html.includes('software that matters.') &&
+    !html.includes('Curiosity is where'));
+
+  test('About profile card loads the original uploaded portrait and its responsive variant', () =>
+    html.includes('class="profile-card-photo"') &&
+    html.includes('class="profile-card-info"') &&
+    html.includes('assets/susatwik-about-portrait.webp') &&
+    html.includes('assets/susatwik-about-portrait-640.webp') &&
+    fs.existsSync(path.join(rootDir, 'assets/susatwik-about-portrait.webp')) &&
+    fs.existsSync(path.join(rootDir, 'assets/susatwik-about-portrait-640.webp')) &&
+    !html.includes('src="assets/susatwik-id-badge.png"'));
+
+  test('About has four responsive capability cards with distinct value and description', () => {
+    const about = html.split('id="about"')[1].split('</section>')[0];
+    return (about.match(/class="capability-card"/g) || []).length === 4 &&
+      (about.match(/class="capability-val"/g) || []).length === 4 &&
+      (about.match(/class="capability-label"/g) || []).length === 4 &&
+      css.includes('grid-template-columns: repeat(2, minmax(0, 1fr))');
+  });
 
   test('About body contains new editorial paragraphs with full fidelity', () => {
     const textOnly = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
@@ -689,8 +707,10 @@ async function runAll() {
 
   // 7. CSS Rules
   console.log('\n--- CSS DESIGN & RESPONSIVE RULES ---');
-  test('CSS defines .about-portrait-card with radial backdrop, border-radius, and aspect ratio',
-    css.includes('.about-portrait-card') && css.includes('aspect-ratio: 4 / 5') && css.includes('border-radius: 16px'));
+  test('CSS defines a responsive real-photo profile card with a radial backdrop and 4:5 desktop aspect ratio',
+    css.includes('.about-portrait-card') && css.includes('.profile-card-photo') &&
+    css.includes('aspect-ratio: 4 / 5') && css.includes('.profile-card-education') &&
+    css.includes('grid-template-columns: minmax(90px, 36%) minmax(0, 1fr)'));
 
   test('CSS defines infinite marquee animations @keyframes marqueeLTR and marqueeRTL',
     css.includes('@keyframes marqueeLTR') && css.includes('@keyframes marqueeRTL'));

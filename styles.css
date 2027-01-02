@@ -549,9 +549,9 @@ button {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 0.82fr 1.18fr;
-  gap: 5vw;
-  padding: 30px 0 45px;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: clamp(26px, 4vw, 64px);
+  padding: 28px 0 45px;
   align-items: center;
 }
 
@@ -566,62 +566,55 @@ button {
 .about-badge-scene {
   position: relative;
   width: 100%;
-  max-width: 480px;
+  max-width: 460px;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.about-badge-glow {
-  position: absolute;
-  top: 52%;
-  left: 48%;
-  transform: translate(-50%, -50%);
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(59, 130, 246, 0.28) 0%, rgba(59, 130, 246, 0.08) 50%, transparent 72%);
-  filter: blur(40px);
-  pointer-events: none;
-  z-index: 1;
-}
-
+/* A real-photo digital profile card; no generated face, fake barcode or lanyard. */
 .about-portrait-card {
   position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   width: 100%;
   max-width: 460px;
   aspect-ratio: 4 / 5;
-  border-radius: 16px;
-  background: radial-gradient(circle at 50% 30%, rgba(79, 140, 255, 0.18) 0%, rgba(16, 26, 43, 0.65) 50%, #080B10 100%);
-  border: 1px solid rgba(196, 203, 214, 0.14);
-  box-shadow: 0 24px 50px -10px rgba(0, 0, 0, 0.8), 0 0 40px rgba(79, 140, 255, 0.08);
-  opacity: calc(0.35 + 0.65 * var(--portrait-progress, 1));
-  transform: translateY(calc((1 - var(--portrait-progress, 1)) * 24px)) rotateX(var(--badge-tilt-x, 0deg)) rotateY(var(--badge-tilt-y, 0deg));
-  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  transform-style: preserve-3d;
+  margin: 0;
+  border-radius: 24px;
+  background: #0c111b;
+  border: 1px solid rgba(138, 178, 235, 0.26);
+  overflow: hidden;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.48);
+  opacity: calc(0.86 + 0.14 * var(--portrait-progress, 1));
+  transform: translateY(calc((1 - var(--portrait-progress, 1)) * 14px)) rotateX(var(--badge-tilt-x, 0deg)) rotateY(var(--badge-tilt-y, 0deg));
+  transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  isolation: isolate;
 }
 
-.about-portrait-card.id-badge-card {
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  overflow: visible;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  cursor: grab;
+.profile-card-photo {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 43%, #213b62 0%, #121f34 49%, #080d16 88%);
 }
 
-.about-portrait-card.id-badge-card:active {
-  cursor: grabbing;
+.profile-card-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(148, 185, 230, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 185, 230, 0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse, #000 25%, transparent 82%);
+  pointer-events: none;
 }
 
 .id-badge-picture {
   display: block;
+  position: absolute;
+  inset: 6% 0 0;
   width: 100%;
-  height: 100%;
-  position: relative;
-  z-index: 2;
+  height: 94%;
 }
 
 .about-portrait-img.id-badge-img {
@@ -629,31 +622,56 @@ button {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  object-position: center;
-  filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 35px rgba(59, 130, 246, 0.3));
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+  object-position: center bottom;
 }
 
-.id-badge-card:hover .about-portrait-img.id-badge-img {
-  transform: translateY(-4px) scale(1.02);
-  filter: drop-shadow(0 25px 55px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 48px rgba(59, 130, 246, 0.45));
-}
-
-.portrait-compat-fallback {
+.profile-card-mark {
+  display: block;
   position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-  clip: rect(0, 0, 0, 0);
+  top: 18px;
+  left: 18px;
+  width: 38px;
+  height: 38px;
+  z-index: 2;
+  object-fit: contain;
 }
 
-.badge-sheen {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 3;
+.profile-card-info {
+  position: relative;
+  padding: clamp(20px, 2.35vw, 30px);
+  background: linear-gradient(145deg, #111a29, #0b101a);
+  border-top: 1px solid rgba(138, 178, 235, 0.23);
+}
+
+.profile-card-name {
+  color: var(--paper);
+  font-size: clamp(20px, 2.1vw, 30px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  margin: 0 0 7px;
+}
+
+.profile-card-role {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a9c7ec;
+  margin: 0;
+  font-weight: 600;
+}
+
+.profile-card-education {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  border-top: 1px solid rgba(196, 203, 214, 0.12);
+  padding-top: 12px;
+  margin-top: 16px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #b8c3d4;
 }
 
 .about-copy-col {
@@ -661,21 +679,19 @@ button {
 }
 
 .about-card {
-  background: rgba(9, 14, 24, 0.72);
-  border: 1px solid rgba(79, 140, 255, 0.16);
+  background: rgba(10, 15, 24, 0.94);
+  border: 1px solid rgba(138, 178, 235, 0.15);
   border-radius: 24px;
-  padding: clamp(32px, 3.8vw, 44px);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.7), 0 0 35px rgba(59, 130, 246, 0.06);
+  padding: clamp(24px, 3vw, 42px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
 .about-headline {
   font-family: var(--sans);
-  font-size: clamp(2.3rem, 3.6vw, 3.4rem);
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-  font-weight: 700;
+  font-size: clamp(2.2rem, 3.2vw, 3.2rem);
+  line-height: 1.12;
+  letter-spacing: -0.042em;
+  font-weight: 800;
   margin: 0 0 24px;
   color: #FFFFFF;
 }
@@ -683,32 +699,27 @@ button {
 /* Line-by-line reveal styles (stationary layout, progressive illumination) */
 .reveal-line {
   display: block;
-  opacity: calc(0.35 + 0.65 * var(--line-progress, 1));
-  color: rgb(
-    calc(140 + 115 * var(--line-progress, 1)),
-    calc(150 + 105 * var(--line-progress, 1)),
-    calc(165 + 90 * var(--line-progress, 1))
-  );
+  opacity: calc(0.82 + 0.18 * var(--line-progress, 1));
+  color: var(--paper);
   will-change: opacity, color;
 }
 
 .reveal-line.highlight .text-reality,
 .reveal-line.highlight em {
   font-style: normal;
-  color: #3B82F6;
-  background: linear-gradient(135deg, #60A5FA 0%, #3B82F6 100%);
+  color: #8bbcff;
+  background: linear-gradient(135deg, #A8D2FF 0%, #6EA3FF 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 28px rgba(59, 130, 246, 0.55);
 }
 
 .about-lead,
 .about-body {
   font-family: var(--sans);
-  font-size: clamp(14px, 1.05vw, 15.5px);
-  line-height: 1.72;
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.7;
   letter-spacing: -0.01em;
-  color: #9AA5B5;
+  color: #b7c1d2;
   margin: 0 0 18px;
 }
 
@@ -719,57 +730,69 @@ button {
 /* Word-by-word progressive reveal */
 .reveal-word {
   display: inline;
-  opacity: calc(0.55 + 0.45 * var(--word-progress, 1));
-  color: rgb(
-    calc(110 + 110 * var(--word-progress, 1)),
-    calc(120 + 105 * var(--word-progress, 1)),
-    calc(135 + 95 * var(--word-progress, 1))
-  );
+  opacity: calc(0.88 + 0.12 * var(--word-progress, 1));
+  color: #c4cddd;
   will-change: opacity, color;
 }
 
-/* 4 Compact Capability Cards */
+/* Four readable capability cards: a balanced 2 × 2 grid, not four narrow columns. */
 .about-capabilities {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin: 28px 0 32px;
+  margin: 26px 0 28px;
 }
 
 .capability-card {
-  background: rgba(14, 21, 35, 0.7);
-  border: 1px solid rgba(79, 140, 255, 0.18);
-  border-radius: 12px;
-  padding: 12px 14px;
-  display: flex;
+  min-width: 0;
+  min-height: 92px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
   align-items: center;
-  gap: 10px;
-  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  gap: 12px;
+  padding: 14px;
+  background: linear-gradient(145deg, #131d2c, #0d1521);
+  border: 1px solid rgba(138, 178, 235, 0.17);
+  border-radius: 14px;
   cursor: default;
 }
 
-.capability-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(96, 165, 250, 0.45);
-  background: rgba(20, 30, 52, 0.85);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(59, 130, 246, 0.2);
+.capability-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(97, 155, 246, 0.11);
+  border: 1px solid rgba(138, 178, 235, 0.16);
+  color: #99c4ff;
 }
 
-.capability-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: #4F8CFF;
+.capability-text-wrap {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.capability-val {
+  display: block;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: #F4F7FC;
+  overflow-wrap: anywhere;
 }
 
 .capability-label {
+  display: block;
   font-family: var(--sans);
-  font-size: 11.5px;
-  font-weight: 600;
-  line-height: 1.25;
-  color: #E2E8F0;
-  letter-spacing: -0.01em;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: #bdc9da;
+  overflow-wrap: anywhere;
 }
 
 /* Two Polished Primary Call-to-Action Buttons */
@@ -6506,7 +6529,7 @@ body:not(.is-intro) .skip-intro {
     max-width: 400px;
   }
   .about-capabilities {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .about-headline {
     font-size: clamp(2.2rem, 5.5vw, 3.4rem);
@@ -6861,13 +6884,14 @@ body:not(.is-intro) .skip-intro {
     transform: none !important;
   }
 
-  /* About Mobile Layout (Phone 2) */
+  /* About mobile: compact real-photo profile card, then editorial content. */
   .about-portrait-col {
-    display: none;
+    display: flex;
   }
   .about-grid {
-    grid-template-columns: 1fr;
-    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 22px 0 34px;
   }
   .mobile-about-header {
     display: block;
@@ -6890,8 +6914,7 @@ body:not(.is-intro) .skip-intro {
     margin-bottom: 12px;
   }
   .about-highlight {
-    color: #38BDF8;
-    text-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+    color: #8bbcff;
   }
   .mobile-about-bio {
     font-size: 13.5px;
@@ -6924,40 +6947,78 @@ body:not(.is-intro) .skip-intro {
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), 0 0 15px -3px rgba(56, 189, 248, 0.25);
   }
   .about-badge-scene {
-    max-width: 290px;
+    max-width: 100%;
     margin: 0 auto;
   }
   .about-portrait-card {
-    max-width: 270px;
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(90px, 36%) minmax(0, 1fr);
+    grid-template-rows: auto;
+    aspect-ratio: auto;
+    border-radius: 18px;
+    opacity: 1;
+    transform: none;
+  }
+  .profile-card-photo {
+    min-height: 136px;
+  }
+  .id-badge-picture {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .about-portrait-img.id-badge-img {
+    object-fit: contain;
+    object-position: center bottom;
+  }
+  .profile-card-mark {
+    display: none;
+  }
+  .profile-card-info {
+    padding: 15px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-top: 0;
+    border-left: 1px solid rgba(138, 178, 235, 0.18);
+  }
+  .profile-card-name {
+    font-size: clamp(16px, 4.2vw, 22px);
+    line-height: 1.2;
+  }
+  .profile-card-role {
+    font-size: 11.5px;
+  }
+  .profile-card-education {
+    font-size: 10.5px;
+    margin-top: 10px;
+    padding-top: 9px;
   }
   .about-capabilities {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin: 18px 0;
   }
   .capability-card {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 14px 12px;
-    border-radius: 12px;
-    background: rgba(14, 20, 32, 0.65);
-    border: 1px solid rgba(56, 189, 248, 0.2);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 10px;
+    padding: 12px;
+    min-height: 120px;
+  }
+  .capability-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
   }
   .capability-val {
-    display: block;
-    font-size: 13px;
-    font-weight: 700;
-    color: #FFFFFF;
-    line-height: 1.2;
+    font-size: 14px;
   }
   .capability-label {
-    display: block;
-    font-size: 11px;
-    color: #94A3B8;
-    line-height: 1.3;
+    font-size: 11.5px;
+    line-height: 1.4;
   }
   .about-terrain-accent {
     display: block;
@@ -7328,25 +7389,22 @@ body:not(.is-intro) .skip-intro {
   .about-headline {
     font-size: clamp(1.85rem, 7.5vw, 2.3rem);
   }
-  .about-badge-scene {
-    max-width: 320px;
-    margin: 0 auto;
-  }
+  .about-badge-scene,
   .about-portrait-card {
-    max-width: 300px;
+    max-width: 100%;
   }
   .about-capabilities {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin: 22px 0 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin: 20px 0 22px;
   }
   .capability-card {
-    padding: 10px 8px;
-    gap: 6px;
+    padding: 12px 10px;
+    gap: 8px;
   }
   .capability-label {
-    font-size: 10.5px;
-    line-height: 1.25;
+    font-size: 11.5px;
+    line-height: 1.4;
   }
   .about-actions {
     flex-direction: column;

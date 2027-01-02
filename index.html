@@ -232,27 +232,34 @@
       </div>
 
       <div class="about-grid">
-        <!-- Left Column: Futuristic Digital ID Card Badge with Suspended Lanyard -->
+        <!-- Left Column: Responsive profile card using Susatwik's original photo -->
         <div class="about-portrait-col">
           <div class="about-badge-scene" id="about-badge-scene">
-            <div class="about-badge-glow" aria-hidden="true"></div>
-            <div class="about-portrait-card id-badge-card" id="id-badge-card">
-              <!-- High-res Digital ID Badge visual with authentic portrait, lanyard & clip -->
-              <picture class="id-badge-picture">
-                <source type="image/webp" srcset="assets/susatwik-id-badge-480.webp 480w, assets/susatwik-id-badge.webp 960w" sizes="(max-width: 768px) 340px, (max-width: 1024px) 420px, 480px">
-                <img
-                  src="assets/susatwik-id-badge.png"
-                  alt="Susatwik Manuri — Computer Science &amp; Engineering Student Digital Identity Badge"
-                  class="about-portrait-img id-badge-img"
-                  width="480"
-                  height="577"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-              <!-- Subtle dynamic light reflection sheen on pointer move -->
-              <div class="badge-sheen" aria-hidden="true"></div>
-            </div>
+            <figure class="about-portrait-card id-badge-card" id="id-badge-card">
+              <div class="profile-card-photo">
+                <img class="profile-card-mark" src="/favicon-48x48.png" width="42" height="42" alt="" loading="lazy" decoding="async">
+                <picture class="id-badge-picture">
+                  <source type="image/webp" srcset="assets/susatwik-about-portrait-640.webp 640w, assets/susatwik-about-portrait.webp 1254w" sizes="(max-width: 768px) 140px, (max-width: 1024px) 420px, 460px">
+                  <img
+                    src="assets/susatwik-about-portrait.webp"
+                    alt="Susatwik Manuri, wearing a navy suit and white shirt"
+                    class="about-portrait-img id-badge-img"
+                    width="1254"
+                    height="1254"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+              </div>
+              <figcaption class="profile-card-info">
+                <p class="profile-card-name">Susatwik Manuri</p>
+                <p class="profile-card-role">Full-Stack Developer <span aria-hidden="true">·</span> AI/ML</p>
+                <div class="profile-card-education">
+                  <span>B.Tech CSE</span>
+                  <span>Class of 2027</span>
+                </div>
+              </figcaption>
+            </figure>
           </div>
         </div>
 
@@ -261,14 +268,13 @@
           <div class="about-card">
             <div class="mobile-about-header">
               <span class="mobile-section-tag">[ ABOUT ME ]</span>
-              <h2 class="mobile-about-headline">Turning Ideas into <span class="about-highlight">Impact.</span></h2>
+              <h2 class="mobile-about-headline">Building intelligent <span class="about-highlight">software that matters.</span></h2>
               <p class="mobile-about-bio">Susatwik Manuri (also written as Susathvik Manuri or Sathvik Manuri), a CSE student building AI/ML and full-stack applications.</p>
             </div>
 
             <h2 class="about-headline desktop-about-headline">
-              <span class="reveal-line" data-line="0">Curiosity is where</span>
-              <span class="reveal-line" data-line="1">ideas become</span>
-              <span class="reveal-line highlight" data-line="2"><em class="text-reality">reality.</em></span>
+              <span class="reveal-line" data-line="0">Building intelligent</span>
+              <span class="reveal-line highlight" data-line="1"><em class="text-reality">software that matters.</em></span>
             </h2>
 
             <p class="about-lead desktop-about-text">
@@ -288,8 +294,8 @@
                   </svg>
                 </span>
                 <div class="capability-text-wrap">
-                  <span class="capability-val">3+ Years Learning</span>
-                  <span class="capability-label">Computer Science &amp; AI</span>
+                  <span class="capability-val">3+ years</span>
+                  <span class="capability-label">Learning computer science &amp; AI</span>
                 </div>
               </div>
 
@@ -302,8 +308,8 @@
                   </svg>
                 </span>
                 <div class="capability-text-wrap">
-                  <span class="capability-val">15+ Projects Built</span>
-                  <span class="capability-label">Full Stack &amp; ML</span>
+                  <span class="capability-val">15+ projects</span>
+                  <span class="capability-label">Full-stack &amp; machine learning</span>
                 </div>
               </div>
 
@@ -315,8 +321,8 @@
                   </svg>
                 </span>
                 <div class="capability-text-wrap">
-                  <span class="capability-val">AI/ML Focus Area</span>
-                  <span class="capability-label">Deep Learning, NLP</span>
+                  <span class="capability-val">AI / ML</span>
+                  <span class="capability-label">Deep learning &amp; NLP</span>
                 </div>
               </div>
 
@@ -327,8 +333,8 @@
                   </svg>
                 </span>
                 <div class="capability-text-wrap">
-                  <span class="capability-val">Always Learning</span>
-                  <span class="capability-label">Modern Tech Stacks</span>
+                  <span class="capability-val">Always learning</span>
+                  <span class="capability-label">Modern tech stacks</span>
                 </div>
               </div>
             </div>
