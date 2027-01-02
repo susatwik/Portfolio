@@ -319,10 +319,10 @@ async function runAll() {
     html.includes('SASI Institute of Tech') &&
     html.includes('2023'));
 
-  test('Milestone 3: 2024 — Infosys Springboard internship',
+  test('Milestone 3: 2025 — Infosys Springboard internship',
     html.includes('Springboard') &&
     html.includes('Infosys Springboard') &&
-    html.includes('2024') &&
+    html.includes('2025') &&
     html.includes('badge-internship'));
 
   test('Milestone 4: 2026 — NIT Andhra Pradesh Lead Socratic Agent Developer',
@@ -1289,8 +1289,8 @@ async function runAll() {
 
   test('Journey statistics retain all four verified metrics and clean typography',
     html.includes('3+') && html.includes('Years of Learning') &&
-    html.includes('2') && html.includes('Internships') &&
-    html.includes('10+') && html.includes('Projects Built') &&
+    html.includes('4') && html.includes('Internships') &&
+    html.includes('16') && html.includes('Projects Built') &&
     html.includes('∞') && html.includes('More to Explore'));
 
   test('Hero PORTFOLIO typography includes horizontal padding and unclipped overflow bounds',
