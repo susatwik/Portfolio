@@ -554,7 +554,7 @@ async function runAll() {
   });
 
   test('SASI AICTE IDEA Lab CMS description contains verified functionality without grant or funding claims', () => {
-    const idealabDesc = projectsHtml.includes('A web-based management platform for the SASI AICTE IDEA Lab, supporting information management and access to lab resources.');
+    const idealabDesc = projectsHtml.includes('Institutional CMS for lab facilities, projects, events, registration and administration.');
     const noGrantClaim = !projectsHtml.includes('₹1.1 Cr AICTE Grant') && !projectsHtml.includes('₹1.1 crore');
     return idealabDesc && noGrantClaim;
   });
@@ -562,13 +562,13 @@ async function runAll() {
   test('Certify live demo is integrated on both index.html and projects.html', () => {
     return html.includes('https://site-certificate-generator.vercel.app/') &&
       projectsHtml.includes('https://site-certificate-generator.vercel.app/') &&
-      html.includes('A digital certificate generation, management, and verification platform') &&
-      projectsHtml.includes('A digital certificate generation, management, and verification platform');
+      html.includes('Bulk certificate generation from CSV/Excel') &&
+      projectsHtml.includes('Bulk certificate generation from CSV/Excel');
   });
 
   test('SASI AICTE IDEA Lab CMS live demo is integrated with factual description', () => {
     return projectsHtml.includes('https://sasi-idea-lab.vercel.app/') &&
-      projectsHtml.includes('A web-based management platform for the SASI AICTE IDEA Lab, supporting information management and access to lab resources.');
+      projectsHtml.includes('Institutional CMS for lab facilities, projects, events, registration and administration.');
   });
 
   test('SASI AICTE IDEA Lab Attendance System live demo is integrated with verified action', () => {
@@ -579,7 +579,7 @@ async function runAll() {
   test('iMentor Socratic AI Agent live demo is integrated with verified source code link', () => {
     return projectsHtml.includes('https://61.0.228.124/') &&
       projectsHtml.includes('https://github.com/susatwik/iMentor-Main') &&
-      projectsHtml.includes('An AI-powered pedagogical system supporting Socratic inquiry, reasoning, and learning through LLM orchestration.');
+      projectsHtml.includes('Socratic AI tutoring at NIT Andhra Pradesh using graph and vector retrieval to support guided learning.');
   });
 
   test('CSS defines 2x2 responsive work grid, glow accents, and dedicated projects page styling',

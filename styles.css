@@ -7928,3 +7928,13 @@ body:not(.is-intro) .skip-intro {
 .hero-profile-link { color:#99c5ff; font-weight:600; white-space:nowrap; text-decoration:underline; text-underline-offset:3px; }
 .hero-profile-link:hover { color:#d9ebff; }
 .hero-profile-link:focus-visible { outline:2px solid #b8d9ff; outline-offset:3px; border-radius:2px; }
+
+/* Recruiter-facing polish: static visual refinements, no animation changes. */
+.project-title a:focus-visible {
+  outline: 2px solid #9bc7ff;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+.project-desc, .credentials-sub, .contact-desc { color: #b7c3d2; }
+.capability-card { border-color: rgba(150, 187, 242, .23); }
+.about-card, .about-portrait-card.id-badge-card { border-color: rgba(150, 187, 242, .24); }
