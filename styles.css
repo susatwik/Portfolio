@@ -7923,3 +7923,8 @@ body:not(.is-intro) .skip-intro {
 }
 @media (max-width:340px) { .studio-mark { display:none; } .studio-toolbar { justify-content:flex-end; } }
 @media (prefers-reduced-motion:reduce) { .studio-playback { transition:none; } }
+
+/* Official LinkedIn profile link in the existing hero identity line. */
+.hero-profile-link { color:#99c5ff; font-weight:600; white-space:nowrap; text-decoration:underline; text-underline-offset:3px; }
+.hero-profile-link:hover { color:#d9ebff; }
+.hero-profile-link:focus-visible { outline:2px solid #b8d9ff; outline-offset:3px; border-radius:2px; }
