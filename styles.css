@@ -7669,3 +7669,93 @@ body:not(.is-intro) .skip-intro {
 
 /* Preserve the existing visual hero while making the real name the document H1. */
 .hero-name { margin:0; }
+
+/* Profile polish: a quiet technical backdrop and useful social shortcuts. No new media or scripts. */
+.profile-card-photo {
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(62,112,179,.42) 0%, rgba(24,40,66,.34) 42%, transparent 68%),
+    linear-gradient(145deg,#0b1220 0%,#142642 47%,#0a1425 100%);
+}
+.profile-card-photo::before {
+  background-image: linear-gradient(rgba(148,185,230,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(148,185,230,.07) 1px,transparent 1px);
+  mask-image:radial-gradient(ellipse,#000 15%,transparent 88%);
+}
+.profile-card-photo::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 53%, transparent 0 30%, rgba(113,174,255,.13) 30.2% 30.45%, transparent 30.7% 41%, rgba(113,174,255,.075) 41.2% 41.45%,transparent 41.7%),
+    radial-gradient(ellipse at 50% 100%,rgba(75,143,252,.14),transparent 62%);
+}
+.profile-card-photo .id-badge-picture { z-index:1; }
+.profile-card-info {
+  background:linear-gradient(115deg,#101924 0%,#101a2a 64%,#162943 100%);
+}
+.profile-card-identity {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.profile-card-nameblock { min-width:0; flex:1 1 auto; }
+.profile-card-socials {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex:0 0 auto;
+}
+.profile-social {
+  display:grid;
+  place-items:center;
+  width:38px;
+  height:38px;
+  border-radius:11px;
+  border:1px solid rgba(198,216,245,.22);
+  text-decoration:none;
+  color:#fff;
+  transition:transform .2s ease,box-shadow .2s ease,outline-color .2s ease,background .2s ease;
+}
+.profile-social svg { width:17px; height:17px; flex-shrink:0; color:inherit; }
+.profile-social[data-platform="linkedin"] { background:#0A66C2; border-color:#2877c5; }
+.profile-social[data-platform="github"] { background:#24292F; border-color:#575f6a; }
+.profile-social[data-platform="instagram"] { background:linear-gradient(130deg,#833AB4,#C13584 53%,#E1306C 78%,#F56040); border-color:#cf5986; }
+.profile-social:hover { transform:translateY(-2px); box-shadow:0 4px 14px rgba(0,0,0,.4); }
+.profile-social:focus-visible { outline:2px solid #a8d2ff; outline-offset:3px; }
+.profile-social[data-platform="github"]:is(:hover,:focus-visible) { background:#f6f8fa; color:#24292F; border-color:#f6f8fa; }
+.profile-card-education { border-top-color:rgba(152,181,226,.19); }
+
+/* Platform-native hover treatments: actual brand fills, with high-contrast marks and labels. */
+.contact-social-row .social-btn[data-platform="linkedin"]:is(:hover,:focus-visible) {
+  background:#0A66C2; color:#fff; border-color:#58a6ef;
+  box-shadow:0 5px 20px rgba(10,102,194,.38);
+}
+.contact-social-row .social-btn[data-platform="whatsapp"]:is(:hover,:focus-visible) {
+  background:#25D366; color:#09281a; border-color:#6be795;
+  box-shadow:0 5px 20px rgba(37,211,102,.32);
+}
+.contact-social-row .social-btn[data-platform="github"]:is(:hover,:focus-visible) {
+  background:#f6f8fa; color:#24292F; border-color:#f6f8fa;
+  box-shadow:0 5px 20px rgba(246,248,250,.22);
+}
+.contact-social-row .social-btn[data-platform="instagram"]:is(:hover,:focus-visible) {
+  background:linear-gradient(rgba(0,0,0,.23),rgba(0,0,0,.23)),linear-gradient(105deg,#833AB4 0%,#C13584 40%,#E1306C 72%,#F56040 100%);
+  color:#fff; border-color:#e887b5; box-shadow:0 5px 20px rgba(225,48,108,.32);
+}
+.contact-social-row .social-btn[data-platform]:is(:hover,:focus-visible) .action-icon,
+.contact-social-row .social-btn[data-platform]:is(:hover,:focus-visible) .btn-arrow {
+  color:inherit;
+}
+.contact-social-row .social-btn[data-platform="instagram"]:focus-visible { outline:2px solid #e887b5; outline-offset:3px; }
+.contact-social-row .social-btn[data-platform="instagram"]:hover .btn-arrow { transform:translate(2px,-2px); }
+@media (max-width:768px) {
+  .profile-card-identity { gap:9px; }
+  .profile-card-socials { gap:5px; }
+  .profile-social { width:32px; height:32px; border-radius:9px; }
+  .profile-social svg { width:15px; height:15px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .profile-social:hover { transform:none; }
+}

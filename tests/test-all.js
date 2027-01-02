@@ -173,6 +173,14 @@ async function runAll() {
     html.includes('Engineering software.') && html.includes('Building with AI.') &&
     !html.includes('Curiosity is where'));
 
+  test('About bio uses natural copy without visible alternate-name wording and keeps profile shortcuts', () => {
+    const about = html.match(/<section class="about section"[^>]*>[\s\S]*?<\/section>/)?.[0] || '';
+    return !/\(also|also known|also written|\(also<\/span>/.test(about) &&
+      about.includes('class="profile-card-socials"') && [ 'linkedin', 'github', 'instagram' ].every(platform => about.includes('data-platform="' + platform + '"'));
+  });
+  test('Contact social hover and keyboard focus have platform-native colors', () =>
+    ['linkedin','whatsapp','github','instagram'].every(platform => css.includes('.contact-social-row .social-btn[data-platform="' + platform + '"]:is(:hover,:focus-visible)')) &&
+    css.includes('background:#0A66C2') && css.includes('background:#25D366') && css.includes('#C13584'));
   test('About profile card loads the original uploaded portrait and its responsive variant', () =>
     html.includes('class="profile-card-photo"') &&
     html.includes('class="profile-card-info"') &&
