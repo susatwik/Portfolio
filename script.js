@@ -2465,34 +2465,82 @@
   }
 })();
 
-/* The About studio uses native buttons and a single finite, visibility-triggered animation. */
+/* About studio: rotate every 10 seconds when visible; support manual navigation and pause. */
 (() => {
+  const ROTATION_MS = 10000;
   const initStudio = () => {
     const studio = document.querySelector('[data-about-studio]');
     if (!studio) return;
     const controls = studio.querySelector('.studio-switch');
     const choices = [...studio.querySelectorAll('[data-studio-view]')];
     const scenes = [...studio.querySelectorAll('[data-studio-scene]')];
-    if (!controls || !choices.length || !scenes.length) return;
+    const playback = studio.querySelector('[data-studio-playback]');
+    if (!controls || !playback || choices.length < 2 || !scenes.length) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const hoverMedia = window.matchMedia('(hover: hover) and (pointer: fine)');
+    let active = Math.max(0, choices.findIndex(choice => choice.getAttribute('aria-pressed') === 'true'));
+    let paused = motion.matches;
+    let visible = false, hovered = false, keyboardFocus = false, timer = null;
+    const cancelTimer = () => {
+      if (timer !== null) window.clearTimeout(timer);
+      timer = null;
+    };
+    const schedule = () => {
+      cancelTimer();
+      if (paused || !visible || hovered || keyboardFocus || document.hidden) return;
+      timer = window.setTimeout(() => {
+        timer = null;
+        select((active + 1) % choices.length);
+      }, ROTATION_MS);
+    };
+    const select = index => {
+      if (index !== active) {
+        active = index;
+        const selected = choices[active].dataset.studioView;
+        choices.forEach((choice, i) => choice.setAttribute('aria-pressed', String(i === active)));
+        scenes.forEach(scene => {
+          const isActive = scene.dataset.studioScene === selected;
+          scene.hidden = !isActive;
+          scene.classList.toggle('is-entering', isActive);
+        });
+      }
+      schedule();
+    };
+    const updatePlayback = () => {
+      const label = paused ? 'Resume automatic switching' : 'Pause automatic switching';
+      playback.dataset.paused = String(paused);
+      playback.setAttribute('aria-label', label);
+      playback.title = label;
+    };
+    choices.forEach((choice,i) => choice.addEventListener('click', () => select(i)));
+    playback.addEventListener('click', () => { paused = !paused; updatePlayback(); schedule(); });
+    studio.addEventListener('pointerenter', () => {
+      if (hoverMedia.matches) { hovered = true; schedule(); }
+    });
+    studio.addEventListener('pointerleave', () => { hovered = false; schedule(); });
+    studio.addEventListener('focusin', event => { keyboardFocus = event.target.matches(':focus-visible'); schedule(); });
+    studio.addEventListener('focusout', event => { keyboardFocus = Boolean(event.relatedTarget && studio.contains(event.relatedTarget) && event.relatedTarget.matches(':focus-visible')); schedule(); });
+    document.addEventListener('visibilitychange', schedule);
+    if (motion.addEventListener) motion.addEventListener('change', event => {
+      if (event.matches) { paused = true; updatePlayback(); schedule(); }
+    });
+    updatePlayback();
     controls.hidden = false;
-    choices.forEach((choice) => choice.addEventListener('click', () => {
-      const selected = choice.dataset.studioView;
-      if (choice.getAttribute('aria-pressed') === 'true') return;
-      choices.forEach((button) => button.setAttribute('aria-pressed', String(button === choice)));
-      scenes.forEach((scene) => {
-        const active = scene.dataset.studioScene === selected;
-        scene.hidden = !active;
-        scene.classList.toggle('is-entering', active);
-      });
-    }));
-    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const observer = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          studio.classList.add('has-entered');
-          observer.disconnect();
-        }
-      }, { threshold: 0.25 });
+    const prepareScene = () => {
+      // Preload the speaker image only when About is in view, before the first switch.
+      const portrait = studio.querySelector('.studio-speaking-image');
+      if (portrait) portrait.loading = 'eager';
+      if (!motion.matches) studio.classList.add('has-entered');
+    };
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        visible = entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= 0.25);
+        if (visible) prepareScene();
+        schedule();
+      }, { threshold: [0, 0.25] });
       observer.observe(studio);
+    } else {
+      visible = true; prepareScene(); schedule();
     }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStudio, { once: true });
