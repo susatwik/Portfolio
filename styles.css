@@ -7872,8 +7872,21 @@ body:not(.is-intro) .skip-intro {
 }
 
 /* Monochrome editorial speaker cutout and accessible 10-second playback control. */
-.studio-speak { background:radial-gradient(ellipse at 75% 45%,#50545a 0%,#24282e 37%,#111318 70%,#090b0f 100%); }
-.studio-speak::after { z-index:0; background:linear-gradient(90deg,#0b0e13 0%,#0b0e13e6 22%,#0b0e1360 43%,transparent 69%); }
+/* A restrained, pointer-responsive backdrop, behind the portrait and readable copy. */
+.studio-speak {
+  background:
+    linear-gradient(90deg,rgba(9,16,27,.15),transparent 68%),
+    repeating-linear-gradient(90deg,rgba(163,193,229,.045) 0 1px,transparent 1px 30px),
+    repeating-linear-gradient(0deg,rgba(163,193,229,.045) 0 1px,transparent 1px 30px),
+    radial-gradient(ellipse at 77% 34%,#45546a 0%,#2e3b4d 33%,#1b2737 62%,#101925 100%);
+}
+.studio-speak::before {
+  content:""; position:absolute; z-index:0; width:110%; height:130%; left:-5%; top:-15%;
+  background:radial-gradient(ellipse at center,rgba(170,207,255,.26) 0%,rgba(107,158,219,.11) 30%,transparent 66%);
+  transform:translate3d(var(--stage-x,18%),var(--stage-y,-8%),0);
+  pointer-events:none; transition:transform .24s ease-out;
+}
+.studio-speak::after { z-index:0; background:linear-gradient(90deg,#111a27e8 0%,#111a27ba 26%,#111a2740 47%,transparent 70%); }
 .studio-speaking-image.studio-monochrome {
   z-index:1; top:46px; bottom:0; right:0; width:60%; height:calc(100% - 46px);
   object-fit:contain; object-position:center bottom; filter:drop-shadow(0 12px 22px #0006);

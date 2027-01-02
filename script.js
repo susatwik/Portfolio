@@ -2517,12 +2517,38 @@
     studio.addEventListener('pointerenter', () => {
       if (hoverMedia.matches) { hovered = true; schedule(); }
     });
-    studio.addEventListener('pointerleave', () => { hovered = false; schedule(); });
+    // Pointer-responsive stage lighting: no perpetual animation or extra canvas.
+    const stage = studio.querySelector('#studio-speak');
+    let lightFrame = null, lightPoint = null;
+    const resetStageLight = () => {
+      if (lightFrame !== null) window.cancelAnimationFrame(lightFrame);
+      lightFrame = null; lightPoint = null;
+      if (stage) {
+        stage.style.removeProperty('--stage-x');
+        stage.style.removeProperty('--stage-y');
+      }
+    };
+    if (stage) studio.addEventListener('pointermove', event => {
+      if (motion.matches || !hoverMedia.matches || stage.hidden || event.pointerType === 'touch') return;
+      lightPoint = { x: event.clientX, y: event.clientY };
+      if (lightFrame !== null) return;
+      lightFrame = window.requestAnimationFrame(() => {
+        lightFrame = null;
+        if (!lightPoint || stage.hidden) return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = Math.max(0, Math.min(1, (lightPoint.x - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (lightPoint.y - rect.top) / rect.height));
+        stage.style.setProperty('--stage-x', ((x - .5) * 54).toFixed(1) + '%');
+        stage.style.setProperty('--stage-y', ((y - .5) * 44).toFixed(1) + '%');
+      });
+    }, { passive: true });
+    studio.addEventListener('pointerleave', () => { hovered = false; resetStageLight(); schedule(); });
     studio.addEventListener('focusin', event => { keyboardFocus = event.target.matches(':focus-visible'); schedule(); });
     studio.addEventListener('focusout', event => { keyboardFocus = Boolean(event.relatedTarget && studio.contains(event.relatedTarget) && event.relatedTarget.matches(':focus-visible')); schedule(); });
     document.addEventListener('visibilitychange', schedule);
     if (motion.addEventListener) motion.addEventListener('change', event => {
-      if (event.matches) { paused = true; updatePlayback(); schedule(); }
+      if (event.matches) { paused = true; resetStageLight(); updatePlayback(); schedule(); }
     });
     updatePlayback();
     controls.hidden = false;
