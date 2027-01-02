@@ -350,8 +350,8 @@ async function runAll() {
     html.includes('data-filter="tools"') &&
     html.includes('data-filter="mobile"'));
 
-  test('View All Projects button links to projects.html',
-    html.includes('href="projects.html"') &&
+  test('View All Projects button links to the canonical /projects URL',
+    html.includes('href="/projects"') &&
     html.includes('work-view-all-btn'));
 
   test('Index page work grid displays exactly 5 featured project cards', () => {
@@ -359,10 +359,10 @@ async function runAll() {
     return cardCount === 5;
   });
 
-  test('Index page includes prominent "View All Projects (15) →" button linking to projects.html',
+  test('Index page includes prominent "View All Projects (15) →" button linking to the canonical /projects URL',
     html.includes('class="work-view-more-cta"') &&
     html.includes('class="work-view-all-full-btn"') &&
-    html.includes('href="projects.html"') &&
+    html.includes('href="/projects"') &&
     html.includes('View All Projects (15)'));
 
   test('Index page features the five candidate-prioritized projects in order',
@@ -376,7 +376,7 @@ async function runAll() {
   test('Dedicated projects.html includes "← Back to Portfolio" buttons returning to portfolio',
     projectsHtml.includes('id="back-to-portfolio-btn"') &&
     projectsHtml.includes('class="back-to-portfolio-btn"') &&
-    projectsHtml.includes('href="index.html#work"') &&
+    projectsHtml.includes('href="/#work"') &&
     projectsHtml.includes('Back to Portfolio') &&
     projectsHtml.includes('class="back-to-portfolio-bottom-btn"'));
 
@@ -598,7 +598,7 @@ async function runAll() {
 
   test('Navbar and footer navigation include #credentials Leadership links',
     html.includes('href="#credentials">Leadership</a>') &&
-    projectsHtml.includes('href="index.html#credentials">Leadership</a>'));
+    projectsHtml.includes('href="/#credentials">Leadership</a>'));
 
   test('Credentials controls bar has all 5 category filters (All, Leadership, Achievements, Internships, Certifications)',
     html.includes('class="credentials-filters"') &&
@@ -1188,6 +1188,22 @@ async function runAll() {
       sitemapXml.includes('<loc>https://susatwikmanuri.vercel.app/projects</loc>') &&
       !sitemapXml.includes('/projects.html</loc>');
   });
+
+  // Canonical identity and answer-engine discovery regression checks.
+  const getJsonLd = (page) => JSON.parse(page.split('<script type="application/ld+json">')[1].split('</script>')[0]);
+  const person = getJsonLd(html)['@graph'].find(node => node['@type'] === 'Person');
+  const collection = getJsonLd(projectsHtml);
+  test('Identity keeps canonical name, requested alternatives and verified social profiles', () =>
+    person.name === 'Susatwik Manuri' &&
+    ['Manuri Susatwik', 'Susathvik Manuri', 'Manuri Susathvik', 'Sathvik Manuri', 'Sathvik', 'Sathwvik Manuri'].every(name => person.alternateName.includes(name)) &&
+    person.sameAs.includes('https://www.linkedin.com/in/susatwik/') &&
+    person.sameAs.includes('https://github.com/susatwik'));
+  test('Project archive has 15 matching structured entries and canonical page links', () =>
+    collection.mainEntity.numberOfItems === 15 &&
+    collection.mainEntity.itemListElement.every(entry => projectsHtml.includes('id="' + entry.item.url.split('#')[1] + '"')) &&
+    ![html, projectsHtml].some(page => page.includes('href="index.html') || page.includes('href="projects.html')));
+  test('Google is permitted to show large image previews on both pages', () =>
+    [html, projectsHtml].every(page => page.includes('max-image-preview:large')));
 
   // SMTP send failure handling
   nodemailer.createTransport = function(config) {
