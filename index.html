@@ -62,11 +62,20 @@
           {
             "@type": "ImageObject",
             "@id": "https://susatwikmanuri.vercel.app/#about-photo",
-            "url": "https://susatwikmanuri.vercel.app/assets/susatwik-about-portrait.webp",
-            "contentUrl": "https://susatwikmanuri.vercel.app/assets/susatwik-about-portrait.webp",
-            "width": 1254,
-            "height": 1254,
-            "caption": "Susatwik Manuri in a navy suit and white shirt"
+            "url": "https://susatwikmanuri.vercel.app/assets/susatwik-manuri-seated.webp",
+            "contentUrl": "https://susatwikmanuri.vercel.app/assets/susatwik-manuri-seated.webp",
+            "width": 1244,
+            "height": 1265,
+            "caption": "Susatwik Manuri seated in a navy suit and white shirt"
+          },
+          {
+            "@type": "ImageObject",
+            "@id": "https://susatwikmanuri.vercel.app/#speaking-photo",
+            "url": "https://susatwikmanuri.vercel.app/assets/susatwik-manuri-speaking.webp",
+            "contentUrl": "https://susatwikmanuri.vercel.app/assets/susatwik-manuri-speaking.webp",
+            "width": 945,
+            "height": 1163,
+            "caption": "Susatwik Manuri speaking at a technical event"
           }
         ],
         "jobTitle": "B.Tech CSE Student and Full-Stack / AI Developer",
@@ -249,20 +258,40 @@
         <div class="about-portrait-col">
           <div class="about-badge-scene" id="about-badge-scene">
             <figure class="about-portrait-card id-badge-card" id="id-badge-card">
-              <div class="profile-card-photo">
-                <img class="profile-card-mark" src="/favicon-48x48.png" width="42" height="42" alt="" loading="lazy" decoding="async">
-                <picture class="id-badge-picture">
-                  <source type="image/webp" srcset="assets/susatwik-about-portrait-640.webp 640w, assets/susatwik-about-portrait.webp 1254w" sizes="(max-width: 768px) 140px, (max-width: 1024px) 420px, 42vw">
-                  <img
-                    src="assets/susatwik-about-portrait.webp"
-                    alt="Susatwik Manuri, wearing a navy suit and white shirt"
-                    class="about-portrait-img id-badge-img"
-                    width="1254"
-                    height="1254"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
+              <div class="profile-card-photo about-studio" data-about-studio>
+                <div class="studio-toolbar">
+                  <img class="studio-mark" src="/favicon-48x48.png" width="32" height="32" alt="" loading="lazy" decoding="async">
+                  <div class="studio-switch" role="group" aria-label="Explore Susatwik's experience" hidden>
+                    <button class="studio-choice" type="button" data-studio-view="build" aria-controls="studio-build" aria-pressed="true">Engineering</button>
+                    <button class="studio-choice" type="button" data-studio-view="speak" aria-controls="studio-speak" aria-pressed="false">Speaking &amp; outreach</button>
+                  </div>
+                </div>
+                <div id="studio-build" class="studio-scene studio-build" data-studio-scene="build">
+                  <div class="studio-orbit" aria-hidden="true"></div>
+                  <div class="studio-editor" aria-hidden="true">
+                    <div class="studio-editor-bar"><i></i><i></i><i></i><span>workspace.ts</span></div>
+                    <div class="studio-editor-code">
+                      <div><b>01</b><span><em>const</em> focus = {</span></div>
+                      <div><b>02</b><span>&nbsp; software: <strong>true</strong>,</span></div>
+                      <div><b>03</b><span>&nbsp; ai: <strong>true</strong>,</span></div>
+                      <div><b>04</b><span>&nbsp; impact: <q>people</q></span></div>
+                      <div><b>05</b><span>};</span></div>
+                      <div class="studio-typing"><b>06</b><span><em>build</em>(ideas);<i class="studio-cursor"></i></span></div>
+                    </div>
+                  </div>
+                  <p class="studio-caption"><span>FROM CODE</span><strong>TO IMPACT.</strong></p>
+                  <picture class="studio-portrait">
+                    <img src="assets/susatwik-manuri-seated.webp" width="1244" height="1265" alt="Susatwik Manuri seated in a navy suit and white shirt" loading="lazy" decoding="async">
+                  </picture>
+                </div>
+                <div id="studio-speak" class="studio-scene studio-speak" data-studio-scene="speak" hidden>
+                  <img class="studio-speaking-image" src="assets/susatwik-manuri-speaking.webp" width="945" height="1163" alt="Susatwik Manuri speaking into a microphone at a technical event beside his laptop" loading="lazy" decoding="async">
+                  <div class="studio-speaking-copy">
+                    <span>BEYOND CODE</span>
+                    <strong>Sharing what<br>we build.</strong>
+                    <p>Technical talks<br>ACM activities<br>School outreach</p>
+                  </div>
+                </div>
               </div>
               <figcaption class="profile-card-info">
                 <div class="profile-card-identity">
@@ -295,7 +324,7 @@
             <div class="mobile-about-header">
               <span class="mobile-section-tag">[ ABOUT ME ]</span>
               <h2 class="mobile-about-headline">Engineering software. <span class="about-highlight">Building with AI.</span></h2>
-              <p class="mobile-about-bio">I’m Susatwik Manuri, a final-year CSE student building full-stack applications and AI systems that solve practical problems.</p>
+              <p class="mobile-about-bio">I’m Susatwik Manuri, a final-year CSE student building full-stack and AI systems. I also share technical knowledge through ACM events, From Code to Cloud sessions and school outreach.</p>
             </div>
 
             <h2 class="about-headline desktop-about-headline">
@@ -307,7 +336,7 @@
               <span class="reveal-word">I’m</span> <span class="reveal-word">Susatwik</span> <span class="reveal-word">Manuri,</span> <span class="reveal-word">a</span> <span class="reveal-word">final-year</span> <span class="reveal-word">Computer</span> <span class="reveal-word">Science</span> <span class="reveal-word">and</span> <span class="reveal-word">Engineering</span> <span class="reveal-word">student</span> <span class="reveal-word">at</span> <span class="reveal-word">SASI</span> <span class="reveal-word">Institute</span> <span class="reveal-word">of</span> <span class="reveal-word">Technology</span> <span class="reveal-word">and</span> <span class="reveal-word">Engineering.</span> <span class="reveal-word">My</span> <span class="reveal-word">focus</span> <span class="reveal-word">is</span> <span class="reveal-word">full-stack</span> <span class="reveal-word">development</span> <span class="reveal-word">and</span> <span class="reveal-word">applied</span> <span class="reveal-word">AI.</span>
             </p>
             <p class="about-body desktop-about-text">
-              <span class="reveal-word">I</span> <span class="reveal-word">build</span> <span class="reveal-word">AI</span> <span class="reveal-word">agents,</span> <span class="reveal-word">web</span> <span class="reveal-word">applications</span> <span class="reveal-word">and</span> <span class="reveal-word">backend</span> <span class="reveal-word">systems,</span> <span class="reveal-word">turning</span> <span class="reveal-word">real-world</span> <span class="reveal-word">problems</span> <span class="reveal-word">into</span> <span class="reveal-word">reliable,</span> <span class="reveal-word">user-focused</span> <span class="reveal-word">software.</span>
+              <span class="reveal-word">I</span> <span class="reveal-word">build</span> <span class="reveal-word">AI</span> <span class="reveal-word">agents,</span> <span class="reveal-word">web</span> <span class="reveal-word">applications</span> <span class="reveal-word">and</span> <span class="reveal-word">backend</span> <span class="reveal-word">systems.</span> <span class="reveal-word">Beyond</span> <span class="reveal-word">code,</span> <span class="reveal-word">I</span> <span class="reveal-word">share</span> <span class="reveal-word">technical</span> <span class="reveal-word">knowledge</span> <span class="reveal-word">through</span> <span class="reveal-word">From</span> <span class="reveal-word">Code</span> <span class="reveal-word">to</span> <span class="reveal-word">Cloud</span> <span class="reveal-word">sessions,</span> <span class="reveal-word">ACM</span> <span class="reveal-word">events</span> <span class="reveal-word">and</span> <span class="reveal-word">school</span> <span class="reveal-word">outreach.</span>
             </p>
 
             <!-- 4 Compact Capability Cards -->

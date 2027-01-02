@@ -2464,3 +2464,37 @@
     init();
   }
 })();
+
+/* The About studio uses native buttons and a single finite, visibility-triggered animation. */
+(() => {
+  const initStudio = () => {
+    const studio = document.querySelector('[data-about-studio]');
+    if (!studio) return;
+    const controls = studio.querySelector('.studio-switch');
+    const choices = [...studio.querySelectorAll('[data-studio-view]')];
+    const scenes = [...studio.querySelectorAll('[data-studio-scene]')];
+    if (!controls || !choices.length || !scenes.length) return;
+    controls.hidden = false;
+    choices.forEach((choice) => choice.addEventListener('click', () => {
+      const selected = choice.dataset.studioView;
+      if (choice.getAttribute('aria-pressed') === 'true') return;
+      choices.forEach((button) => button.setAttribute('aria-pressed', String(button === choice)));
+      scenes.forEach((scene) => {
+        const active = scene.dataset.studioScene === selected;
+        scene.hidden = !active;
+        scene.classList.toggle('is-entering', active);
+      });
+    }));
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          studio.classList.add('has-entered');
+          observer.disconnect();
+        }
+      }, { threshold: 0.25 });
+      observer.observe(studio);
+    }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initStudio, { once: true });
+  else initStudio();
+})();
