@@ -7611,3 +7611,61 @@ body:not(.is-intro) .skip-intro {
   }
 }
 
+
+/* Featured attendance workflow, accessible search, and equal-height desktop About panels. */
+.project-search-row {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  flex-wrap:wrap; gap:12px; margin:0 0 20px;
+}
+.project-search-field { display:grid; gap:6px; font:600 12px var(--sans); color:#b7c1d2; width:min(100%,340px); }
+.project-search-field input { min-height:42px; width:100%; border:1px solid rgba(138,178,235,.25); border-radius:12px; padding:10px 14px; font:14px var(--sans); color:var(--paper); background:#101824; }
+.project-search-field input:focus-visible { outline:2px solid #8bbcff; outline-offset:3px; }
+.project-search-status { color:#b7c1d2; font:12px var(--sans); align-self:center; }
+.project-card[hidden] { display:none !important; }
+.mockup-sankalp { padding:16px; }
+.sankalp-window { width:100%; max-width:370px; padding:16px; border:1px solid rgba(81,200,218,.32); background:linear-gradient(155deg,#132638,#0b1522); border-radius:14px; box-shadow:0 16px 36px rgba(0,0,0,.40); color:#dbe9f8; }
+.sankalp-header { display:flex; justify-content:space-between; gap:6px; align-items:center; font:700 11px var(--mono); letter-spacing:.05em; border-bottom:1px solid #28404c; padding-bottom:12px; }
+.sankalp-header span:last-child,.sankalp-note { color:#9cb7c7; font:10px var(--mono); }
+.sankalp-checks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:14px 0; }
+.sankalp-check { display:flex; flex-direction:column; align-items:flex-start; gap:7px; min-width:0; border:1px solid #294854; border-radius:10px; background:#142433; padding:12px 9px; }
+.sankalp-check svg { color:#6cdaea; }
+.sankalp-check strong { font:700 12px var(--sans); color:#e3f3fa; }
+.sankalp-check span { font:11px var(--sans); color:#9cb7c7; }
+.sankalp-flow { display:flex; gap:6px; flex-wrap:wrap; font:600 10px var(--sans); align-items:center; color:#b2eafa; }
+.sankalp-note { display:block; margin-top:12px; }
+.contact-social-row { flex-wrap:wrap; }
+.contact-social-row .social-btn { flex:1 1 calc(50% - 10px); }
+.social-btn[data-platform="instagram"]:hover,.footer-social-link[data-platform="instagram"]:hover { border-color:#c084fc; color:#e4c5ff; }
+@media (max-width:768px) { .contact-social-row .social-btn { flex:1 1 100%; } }
+@media (min-width:1025px) {
+  .about { padding-top:clamp(14px,2.5vh,28px); padding-bottom:clamp(14px,2.5vh,28px); }
+  .about .section-head { margin-bottom:clamp(10px,1.5vh,18px); }
+  .about-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch; gap:clamp(20px,2.8vw,44px); padding:0 0 clamp(14px,2vh,24px); }
+  .about-portrait-col,.about-badge-scene { align-items:stretch; width:100%; max-width:none; }
+  .about-portrait-card { max-width:none; aspect-ratio:auto; width:100%; transform:none; }
+  .profile-card-info { padding:clamp(14px,2vh,23px) clamp(18px,2vw,30px); }
+  .profile-card-education { margin-top:10px; padding-top:8px; }
+  .about-copy-col { display:flex; align-items:stretch; }
+  .about-card { width:100%; padding:clamp(18px,2.6vh,30px) clamp(18px,2.2vw,32px); }
+  .about-headline { font-size:clamp(1.9rem,2.8vw,2.8rem); margin:0 0 clamp(10px,1.8vh,18px); }
+  .about-lead,.about-body { font-size:clamp(13px,1.05vw,15px); line-height:1.52; margin:0 0 10px; }
+  .about-capabilities { gap:9px; margin:clamp(12px,2vh,19px) 0; }
+  .capability-card { min-height:64px; padding:10px; gap:9px; grid-template-columns:34px minmax(0,1fr); }
+  .capability-icon { width:34px; height:34px; }
+  .capability-val { font-size:14px; }
+  .capability-label { font-size:11.5px; line-height:1.35; }
+  .about-actions { gap:10px; }
+  .about-btn { padding:11px 17px; font-size:11.5px; min-height:42px; }
+  .about-foot { padding-top:12px; }
+}
+@media (min-width:1025px) and (max-height:760px) {
+  .about { padding-top:12px; padding-bottom:12px; }
+  .about-card { padding:18px; }
+  .about-headline { font-size:clamp(1.75rem,2.65vw,2.35rem); }
+  .about-lead,.about-body { font-size:13px; line-height:1.45; }
+  .about-capabilities { margin:12px 0; }
+  .capability-card { min-height:61px; }
+}
+
+/* Preserve the existing visual hero while making the real name the document H1. */
+.hero-name { margin:0; }

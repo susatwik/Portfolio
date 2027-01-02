@@ -37,8 +37,8 @@ async function runAll() {
   test('Contact section has two-column contact-grid container',
     html.includes('class="contact-grid"') && html.includes('contact-intro-col') && html.includes('contact-form-col'));
 
-  test('Headline matches: "Let’s build something meaningful."',
-    html.includes('Let’s build') && html.includes('something meaningful.'));
+  test('Contact heading invites an opportunity',
+    html.includes('Have an opportunity?') && html.includes('Let’s talk.'));
 
   test('Contact channels layout contains Row 1 social buttons (LinkedIn, WhatsApp, GitHub) and Row 2 full-width Email button',
     html.includes('contact-actions-group') &&
@@ -170,7 +170,7 @@ async function runAll() {
     html.includes('about-portrait-col') && html.includes('about-copy-col') && html.includes('about-portrait-card'));
 
   test('About headline matches the engineering-focused desktop and mobile message',
-    html.includes('Building intelligent') && html.includes('software that matters.') &&
+    html.includes('Engineering software.') && html.includes('Building with AI.') &&
     !html.includes('Curiosity is where'));
 
   test('About profile card loads the original uploaded portrait and its responsive variant', () =>
@@ -276,10 +276,10 @@ async function runAll() {
   test('Journey section has scroll track container #journey with .journey-scroll-track',
     html.includes('id="journey"') && html.includes('class="journey-scroll-track"'));
 
-  test('Journey header includes section index "03 — THE JOURNEY", "EXPERIENCE & GROWTH" and title "From Curiosity to Impact."',
+  test('Journey header includes section index "03 — THE JOURNEY", "EXPERIENCE & GROWTH" and title "My path in engineering."',
     html.includes('03 — THE JOURNEY') &&
     html.includes('EXPERIENCE &amp; GROWTH') &&
-    html.includes('From Curiosity') && html.includes('Impact.'));
+    html.includes('My path in') && html.includes('engineering.'));
 
   test('Journey header matches Section 02 structure with .section-head, .eyebrow, .section-rule, and .section-aside',
     html.includes('<div class="section-head">\n              <span class="eyebrow">03 — THE JOURNEY</span>\n              <span class="section-rule"></span>\n              <span class="section-aside">EXPERIENCE &amp; GROWTH</span>\n            </div>'));
@@ -356,9 +356,9 @@ async function runAll() {
   test('Work header includes eyebrow "04 — SELECTED WORK" and "A FEW THINGS I’VE BUILT"',
     html.includes('04 — SELECTED WORK') && html.includes('A FEW THINGS I’VE BUILT'));
 
-  test('Work headline matches "Ideas, built into reality." with glowing highlight',
-    html.includes('Ideas,') &&
-    html.includes('built into <span class="work-highlight">reality.</span>'));
+  test('Work headline identifies selected engineering projects',
+    html.includes('Selected<br />') &&
+    html.includes('<span class="work-highlight">engineering projects.</span>'));
 
   test('Work section controls bar has all 6 category filters with icons',
     html.includes('data-filter="all"') &&
@@ -372,23 +372,23 @@ async function runAll() {
     html.includes('href="/projects"') &&
     html.includes('work-view-all-btn'));
 
-  test('Index page work grid displays exactly 5 featured project cards', () => {
+  test('Index page work grid displays exactly 6 featured project cards', () => {
     const cardCount = (html.match(/class="project-card /g) || []).length;
-    return cardCount === 5;
+    return cardCount === 6;
   });
 
-  test('Index page includes prominent "View All Projects (15) →" button linking to the canonical /projects URL',
+  test('Index page includes prominent "View All Projects (16) →" button linking to the canonical /projects URL',
     html.includes('class="work-view-more-cta"') &&
     html.includes('class="work-view-all-full-btn"') &&
     html.includes('href="/projects"') &&
-    html.includes('View All Projects (15)'));
+    html.includes('View All Projects (16)'));
 
   test('Index page features the five candidate-prioritized projects in order',
-    ['project-imentor', 'project-recovermate', 'project-hirescale', 'project-certify', 'project-idealab'].every((id, index, ids) => html.includes(`id="${id}"`) && (index === 0 || html.indexOf(`id="${ids[index - 1]}"`) < html.indexOf(`id="${id}"`))));
+    ['project-imentor', 'project-recovermate', 'project-hirescale', 'project-certify', 'project-idealab', 'project-sankalp'].every((id, index, ids) => html.includes(`id="${id}"`) && (index === 0 || html.indexOf(`id="${ids[index - 1]}"`) < html.indexOf(`id="${id}"`))));
 
-  test('Dedicated projects.html exists and contains all 15 verified project cards in 2x2 layout', () => {
+  test('Dedicated projects.html exists and contains all 16 project cards in 2x2 layout', () => {
     const cardCount = (projectsHtml.match(/class="project-card /g) || []).length;
-    return cardCount === 15;
+    return cardCount === 16;
   });
 
   test('Dedicated projects.html includes "← Back to Portfolio" buttons returning to portfolio',
@@ -506,7 +506,7 @@ async function runAll() {
     projectsHtml.includes('mockup-diabetes') &&
     projectsHtml.includes('https://diabetes-prediction-app0704.streamlit.app'));
 
-  test('Projects Page Card 15: Learn Spark Academy with Voice AI category, violet glow, and voice demo',
+  test('Projects Page Card 16: Learn Spark Academy with Voice AI category, violet glow, and voice demo',
     projectsHtml.includes('Learn Spark Academy') &&
     projectsHtml.includes('15') &&
     projectsHtml.includes('card-glow-violet') &&
@@ -1220,9 +1220,17 @@ async function runAll() {
     person.name === 'Susatwik Manuri' &&
     ['Manuri Susatwik', 'Susathvik Manuri', 'Manuri Susathvik', 'Sathvik Manuri', 'Sathvik', 'Sathwvik Manuri'].every(name => person.alternateName.includes(name)) &&
     person.sameAs.includes('https://www.linkedin.com/in/susatwik/') &&
-    person.sameAs.includes('https://github.com/susatwik'));
-  test('Project archive has 15 matching structured entries and canonical page links', () =>
-    collection.mainEntity.numberOfItems === 15 &&
+    person.sameAs.includes('https://github.com/susatwik') && person.sameAs.includes('https://www.instagram.com/_sathwvik_/'));
+  test('Sankalp is featured and archive project 06 with a real demo and description', () =>
+    [html, projectsHtml].every(page => page.includes('id="project-sankalp"') && page.includes('https://sankalp-attendance-rho.vercel.app/') && page.includes('Geolocation')));
+  test('On-page project search is available on both pages and combined with category filtering', () =>
+    [html, projectsHtml].every(page => page.includes('id="project-search"') && page.includes('id="project-search-status"')) &&
+    js.includes('terms.every(term => searchableText.get(card).includes(term))'));
+  test('Authentic About photo is included in the image sitemap and Instagram is a visible profile link', () =>
+    [html, projectsHtml].every(page => page.includes('data-platform="instagram"')) &&
+    fs.readFileSync(path.join(rootDir, 'sitemap.xml'), 'utf8').includes('/assets/susatwik-about-portrait.webp'));
+  test('Project archive has 16 matching structured entries and canonical page links', () =>
+    collection.mainEntity.numberOfItems === 16 &&
     collection.mainEntity.itemListElement.every(entry => projectsHtml.includes('id="' + entry.item.url.split('#')[1] + '"')) &&
     ![html, projectsHtml].some(page => page.includes('href="index.html') || page.includes('href="projects.html')));
   test('Google is permitted to show large image previews on both pages', () =>

@@ -9,6 +9,9 @@
     <image:image>
       <image:loc>https://susatwikmanuri.vercel.app/assets/susatwik-manuri.webp</image:loc>
     </image:image>
+    <image:image>
+      <image:loc>https://susatwikmanuri.vercel.app/assets/susatwik-about-portrait.webp</image:loc>
+    </image:image>
   </url>
   <url>
     <loc>https://susatwikmanuri.vercel.app/projects</loc>

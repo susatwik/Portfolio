@@ -1729,29 +1729,29 @@
       });
     });
 
+    const searchInput = document.getElementById('project-search');
+    const searchStatus = document.getElementById('project-search-status');
+    const searchableText = new Map(projectCards.map(card => [card, (card.querySelector('.project-content')?.textContent || card.textContent).toLowerCase().replace(/\s+/g, ' ')]));
     function updateCardVisibility(filter) {
+      const query = (searchInput?.value || '').trim().toLowerCase();
+      const terms = query.split(/\s+/).filter(Boolean);
+      let shown = 0;
       projectCards.forEach(card => {
         const categories = (card.getAttribute('data-category') || '').split(' ');
-        const matches = filter === 'all' || categories.includes(filter);
-
-        if (matches) {
-          card.style.display = '';
-          requestAnimationFrame(() => {
-            card.style.opacity = '1';
-            card.style.transform = 'translateY(0) scale(1)';
-          });
-        } else {
-          card.style.opacity = '0';
-          card.style.transform = 'translateY(10px) scale(0.98)';
-          setTimeout(() => {
-            const activeFilter = document.querySelector('.work-filter-btn.is-active')?.getAttribute('data-filter') || 'all';
-            if (activeFilter !== 'all' && !categories.includes(activeFilter)) {
-              card.style.display = 'none';
-            }
-          }, 200);
-        }
+        const matches = (filter === 'all' || categories.includes(filter)) &&
+          terms.every(term => searchableText.get(card).includes(term));
+        card.hidden = !matches;
+        card.style.display = matches ? '' : 'none';
+        card.style.opacity = matches ? '1' : '0';
+        card.style.transform = '';
+        if (matches) shown++;
       });
+      if (searchStatus) searchStatus.textContent = shown === 0 ? 'No matching projects. Try another search or category.' : `${shown} of ${projectCards.length} projects`;
     }
+    if (searchInput) searchInput.addEventListener('input', () => {
+      updateCardVisibility(document.querySelector('.work-filter-btn.is-active')?.getAttribute('data-filter') || 'all');
+    });
+    updateCardVisibility('all');
 
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
